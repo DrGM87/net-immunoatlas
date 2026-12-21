@@ -2,7 +2,7 @@
 
 Author: A. Z. Abdelaal, MBBCh, PGD | github.com/DrGM87
 
-Reads the three generated JSON artifacts from web/data/ and writes
+Reads the generated JSON artifacts from web/data/ and writes
 web/data/bundle.js (window.__NET_ATLAS_DATA__) so the page also opens from
 file:// without a server. Run after pulling the artifacts from the Modal volume:
     python build_local_fallback.py
@@ -15,7 +15,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "web" / "data"
-FILES = ["surfaceome_safety.json", "riptag2_bridge.json", "sstr2_epirank.json", "analysis_robustness.json"]
+FILES = [
+    "surfaceome_safety.json", "riptag2_bridge.json", "sstr2_epirank.json", "analysis_robustness.json",
+    "nk_synapse.json", "enrich_tables.json", "structure_extra.json", "hpa_protein.json",
+    "population_coverage.json", "proteome_uniqueness.json",
+]
 
 
 def has_bad_number(obj) -> bool:

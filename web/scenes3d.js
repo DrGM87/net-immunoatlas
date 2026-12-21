@@ -114,6 +114,7 @@
     pts.forEach(function (p) { p.sub(c); maxR = Math.max(maxR, p.length()); });
     var s = 10.4 / maxR;
     pts.forEach(function (p) { p.multiplyScalar(s); });
+    pts._xform = { c: c, s: s };
     return pts;
   }
 
@@ -162,6 +163,19 @@
       colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
     }
     tubeGeo.setAttribute('color', new T.BufferAttribute(colors, 3));
+    var topoCols = colors;
+    var rsaCols = null;
+    if (opts.rsa && opts.rsa.length) {
+      var rsaBuried = new T.Color(0x9AA3B5), rsaExposed = new T.Color(COLORS.ext);
+      rsaCols = new Float32Array(posAttr.count * 3);
+      for (var ri = 0; ri < posAttr.count; ri++) {
+        var rseg = Math.floor(ri / (RAD + 1));
+        var rpos = Math.min(pts.length - 1, Math.round((rseg / SEG) * (pts.length - 1)));
+        var rv = opts.rsa[rpos]; if (rv === undefined || rv === null) rv = 0.2;
+        tmp.copy(rsaBuried).lerp(rsaExposed, Math.max(0, Math.min(1, (rv - 0.05) / 0.55)));
+        rsaCols[ri * 3] = tmp.r; rsaCols[ri * 3 + 1] = tmp.g; rsaCols[ri * 3 + 2] = tmp.b;
+      }
+    }
     var tubeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.04 });
     var tube = new T.Mesh(tubeGeo, tubeMat);
     group.add(tube);
@@ -216,6 +230,20 @@
       consGroup.add(m);
     });
 
+    // ---- experimental C-alpha overlay (mode: fit), Kabsch-superposed into the model frame
+    var fitGroup = new T.Group(); group.add(fitGroup); fitGroup.visible = false;
+    var xf = pts._xform || null;
+    if (opts.exp && opts.exp.length && xf) {
+      var fitMat = new T.MeshStandardMaterial({ color: 0x14161A, roughness: 0.4, metalness: 0.08, emissive: 0x14161A, emissiveIntensity: 0.25 });
+      var fitGeo = new T.SphereGeometry(0.30, 10, 8);
+      opts.exp.forEach(function (e) {
+        var v = new T.Vector3(e[1], -e[3], e[2]).sub(xf.c).multiplyScalar(xf.s);
+        var fm = new T.Mesh(fitGeo, fitMat);
+        fm.position.copy(v);
+        fitGroup.add(fm);
+      });
+    }
+
     // ---- floating labels
     var labelEls = [];
     (opts.labels || []).forEach(function (lb) {
@@ -254,9 +282,16 @@
       mode = m;
       hotGroup.visible = (m === 'hotspot');
       consGroup.visible = (m === 'conserved');
+      fitGroup.visible = (m === 'fit');
+      var attr = tubeGeo.attributes.color;
+      var src = (m === 'rsa' && rsaCols) ? rsaCols : topoCols;
+      if (attr && src) {
+        for (var ci = 0; ci < attr.array.length; ci++) attr.array[ci] = src[ci];
+        attr.needsUpdate = true;
+      }
       pickables = [];
       if (m === 'hotspot') hotGroup.children.forEach(function (o) { if (o.userData && o.userData.kind === 'residue') pickables.push(o); });
-      else consGroup.children.forEach(function (o) { pickables.push(o); });
+      else if (m === 'conserved') consGroup.children.forEach(function (o) { pickables.push(o); });
     }
     setMode(mode);
 

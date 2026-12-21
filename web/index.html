@@ -28,11 +28,12 @@
     <nav class="path" id="pathNav" aria-label="Atlas path">
       <a class="step-link" href="#introduction" data-step="0"><span class="p-num">00</span><span class="p-name">Intro</span></a>
       <a class="step-link" href="#ch-safety" data-step="1"><span class="p-num">01</span><span class="p-name">Safety</span></a>
-      <a class="step-link" href="#ch-mouse" data-step="2"><span class="p-num">02</span><span class="p-name">Mouse</span></a>
-      <a class="step-link" href="#ch-vaccine" data-step="3"><span class="p-num">03</span><span class="p-name">Vaccine</span></a>
-      <a class="step-link" href="#ch-model" data-step="4"><span class="p-num">04</span><span class="p-name">Validation</span></a>
-      <a class="step-link" href="#ch-methods" data-step="5"><span class="p-num">05</span><span class="p-name">Methods</span></a>
-      <a class="step-link" href="#ch-conclusion" data-step="6"><span class="p-num">06</span><span class="p-name">Conclusion</span></a>
+      <a class="step-link" href="#ch-nk" data-step="2" title="NK synapse"><span class="p-num">02</span><span class="p-name">NK</span></a>
+      <a class="step-link" href="#ch-mouse" data-step="3"><span class="p-num">03</span><span class="p-name">Mouse</span></a>
+      <a class="step-link" href="#ch-vaccine" data-step="4"><span class="p-num">04</span><span class="p-name">Vaccine</span></a>
+      <a class="step-link" href="#ch-model" data-step="5"><span class="p-num">05</span><span class="p-name">Validation</span></a>
+      <a class="step-link" href="#ch-methods" data-step="6"><span class="p-num">06</span><span class="p-name">Methods</span></a>
+      <a class="step-link" href="#ch-conclusion" data-step="7"><span class="p-num">07</span><span class="p-name">Conclusion</span></a>
     </nav>
     <div class="top-actions">
       <span class="top-pill" title="Conceptual in-silico study; not a wet-lab trial"><i></i>In silico</span>
@@ -88,8 +89,9 @@
     <div class="grid cols-2-1">
       <div class="card prose-card reveal">
         <p><b>CAR-NK cells need a surface protein.</b> An engineered <button class="term" data-term="nk-cell">natural killer cell</button> kills any cell that displays the target its CAR was built against. The target must therefore be common on tumour cells and scarce on the nine vital organs a patient cannot spare: heart, lung, liver, kidney, brain, blood and aorta. The 28-gene panel is built for CAR-NK work: 16 CAR targets, 5 NK-cell ligands (MICA, MICB, ULBP1, PVR, NECTIN2), 2 NK checkpoints (HLA-E, CD47), the <button class="term" data-term="armoring">IL-15 armoring</button> handle and TGFB1. Step 01 scores all of them against <button class="term" data-term="gtex">GTEx</button> normal-tissue data and three human NET cohorts.</p>
-        <p><b>Cancer vaccines need a peptide.</b> Any protein inside the cell is cut into short peptides and displayed on <button class="term" data-term="hla">HLA</button> class I molecules. A vaccine works only if the peptide is actually presented, looks foreign to T cells, and binds the HLA types a patient carries. Step 03 scores every 8 to 11-residue window of seven NET antigens.</p>
-        <p><b>Between the two sits the mouse.</b> Most CAR-NK and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 02 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
+        <p><b>Cancer vaccines need a peptide.</b> Any protein inside the cell is cut into short peptides and displayed on <button class="term" data-term="hla">HLA</button> class I molecules. A vaccine works only if the peptide is actually presented, looks foreign to T cells, and binds the HLA types a patient carries. Step 04 scores every 8 to 11-residue window of seven NET antigens.</p>
+        <p><b>The NK cell has its own agenda.</b> A CAR is not the only thing an NK cell reads. Step 02 checks the rest of the synapse in the same 212 tumours: NKG2D and DNAM-1 ligands (MICA, MICB, ULBP1, PVR, NECTIN2), checkpoint ligands (HLA-E, CD47), TGFB1 and the IL-15 armoring handle, plus which CAR targets are co-expressed with each other.</p>
+        <p><b>Between the two sits the mouse.</b> Most CAR-NK and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 03 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
         <div class="qlinks">
           <a class="qlink" href="#ch-safety"><span class="q-num">01</span><span class="q-body"><b>Safety</b><span>Which surface target leaves healthy organs alone?</span></span></a>
           <a class="qlink" href="#ch-mouse"><span class="q-num">02</span><span class="q-body"><b>Mouse</b><span>Will one binder work in human and mouse?</span></span></a>
@@ -106,7 +108,7 @@
     <div class="grid cols-2-1">
       <figure class="card figure-card reveal">
         <img src="img/net_chromogranin.jpg" alt="Chromogranin A immunostain of a well-differentiated neuroendocrine tumour, brown tumour nests in stroma" loading="lazy" width="1920" height="1280">
-        <figcaption><b>Chromogranin A immunostain.</b> Brown nests of a well-differentiated neuroendocrine tumour (gastric primary). CHGA is one of the seven antigens scored in step 03 and is a cytoplasmic granin, so its peptides reach T cells through MHC class I rather than through antibodies.
+        <figcaption><b>Chromogranin A immunostain.</b> Brown nests of a well-differentiated neuroendocrine tumour (gastric primary). CHGA is one of the seven antigens scored in step 04 and is a cytoplasmic granin, so its peptides reach T cells through MHC class I rather than through antibodies.
         <span class="credit">Image: CoRus13, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Downloaded and stored locally.</span></figcaption>
       </figure>
       <figure class="card figure-card reveal">
@@ -183,6 +185,7 @@
             <p class="chart-sub">Therapeutic Window Score, 0 to 100</p>
           </div>
           <div class="tools">
+            <button type="button" class="chip" id="btnRankCsv" title="Download the 28-gene safety table as CSV">CSV</button>
             <button type="button" class="info-btn" data-info="infoRank" aria-label="How to read this chart" aria-expanded="false">?</button>
           </div>
         </figcaption>
@@ -211,18 +214,132 @@
       <div class="plot plot-tall" id="plotHeat"></div>
     </figure>
 
+    <figure class="card chart-card reveal" id="cardPlayground">
+      <figcaption class="chart-head">
+        <div><h3>Weight playground: what if the rules changed?</h3><p class="chart-sub">Therapeutic Window Score recomputed live for <span class="pg-cohort" id="pgCohort">PanNET</span> &middot; <span id="pgWeights">60 / 30 / 10</span></p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoPlayground" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoPlayground" hidden>
+        <b>What it is:</b> the Therapeutic Window Score as a function of its three weights: the tumour-minus-organ window, the share of tumours positive, and whether the gene has an <button class="term" data-term="ectodomain">ectodomain</button>. <b>How to read it:</b> drag a slider; the bars re-rank the 28 genes instantly and the note gives the rank correlation with the shipped 60 / 30 / 10 order. If the top genes barely move, the ranking is not an artefact of the choice of weights. Weights are rescaled to sum to 100%.
+      </div>
+      <div class="pg-controls">
+        <label>Window <input type="range" id="pgW1" min="0" max="100" step="5" value="60" aria-label="Weight for the therapeutic window"><output id="pgW1o">60</output></label>
+        <label>% positive <input type="range" id="pgW2" min="0" max="100" step="5" value="30" aria-label="Weight for percent positive"><output id="pgW2o">30</output></label>
+        <label>Ectodomain <input type="range" id="pgW3" min="0" max="100" step="5" value="10" aria-label="Weight for having an ectodomain"><output id="pgW3o">10</output></label>
+        <span class="pg-note" id="pgNote">rank correlation with shipped order: rho 1.00</span>
+      </div>
+      <div class="plot plot-pg" id="plotPlayground"></div>
+    </figure>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardMetastasis">
+        <figcaption class="chart-head">
+          <div><h3>The primary to metastasis switch</h3><p class="chart-sub">PanNET primary (n = 83) vs metastasis (n = 30), median log2</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoMetastasis" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoMetastasis" hidden>
+          <b>What it is:</b> each row is one gene; a grey dot is the median in primary PanNET, a coloured dot the median in metastases, joined by a line. <b>How to read it:</b> a line going right (red) means the target is higher in metastases, left (teal) means it is lost when the tumour spreads. A CAR-NK target that disappears in metastases would only treat primary disease. Click a row for the gene card.
+        </div>
+        <div class="plot" id="plotMetastasis"></div>
+      </figure>
+
+      <div class="card prose-card reveal" id="cardHpa">
+        <div class="chart-head">
+          <div><h3>Protein-level cross-check</h3><p class="chart-sub">Human Protein Atlas protein evidence beside our RNA call</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoHpa" aria-label="How to read this panel" aria-expanded="false">?</button></div>
+        </div>
+        <div class="howto" id="infoHpa" hidden>
+          <b>What it is:</b> the <button class="term" data-term="hpa">Human Protein Atlas</button> summary of antibody-based protein evidence for each of the 28 genes: protein tissue specificity, distribution and expression cluster. <b>How to read it:</b> <i>Tissue enriched</i> means the protein is detected at higher levels in one or a few tissues; the tissue in brackets is the enrichment. Where an organ is protein-enriched but our RNA call says clean, treat the window as less certain.
+        </div>
+        <div class="hpa-list" id="hpaList"></div>
+      </div>
+    </div>
+
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerSafety"></p>
-      <a class="btn primary next" href="#ch-mouse">Next: the mouse test
+      <a class="btn primary next" href="#ch-nk">Next: 02 NK synapse
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </footer>
   </section>
 
-  <!-- ===================================================== STEP 02 MOUSE -->
-  <section class="chapter wrap" id="ch-mouse" data-step="2">
+  <!-- ===================================================== STEP 02 NK SYNAPSE -->
+  <section class="chapter wrap" id="ch-nk" data-step="2">
     <header class="ch-head reveal">
       <div class="ch-index" aria-hidden="true">02</div>
+      <div class="ch-titles">
+        <p class="kicker">CAR-NK biology &middot; the NK side of the synapse</p>
+        <h2>A CAR is not the only thing an NK cell reads.</h2>
+        <p class="ch-lede">Natural killer cells fire on balance: activating ligands and their own receptors push them on, checkpoint ligands and TGFB1 hold them back. All 212 GSE98894 tumours carry expression for both sides of that synapse, so we can ask whether a CAR-NK product would arrive into an NK-friendly tumour.</p>
+      </div>
+    </header>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardNKPanel">
+        <figcaption class="chart-head">
+          <div><h3>The NK synapse in NET subtypes</h3><p class="chart-sub">share of tumours positive (log2 &gt; 3) &middot; 3 cohorts &middot; GSE98894</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoNKPanel" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoNKPanel" hidden>
+          <b>What it is:</b> the NK-side genes of the panel (activating ligands MICA, MICB, ULBP1, PVR, NECTIN2; checkpoint ligands HLA-E, CD47; TGFB1; the IL-15 armoring handle) and the share of tumours in each subtype that read above the positive threshold. <b>How to read it:</b> activation ligands sitting high (PVR, NECTIN2) with CD47 and TGFB1 high means the NK brake is on. MICA, MICB and HLA-E read zero in GSE98894, so treat those three rows as not quantified in this cohort rather than as absent biology.
+        </div>
+        <div class="plot plot-nk" id="plotNKPanel"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardNKBalance">
+        <figcaption class="chart-head">
+          <div><h3>NK balance per tumour</h3><p class="chart-sub" id="nkBalSub">activation score vs inhibition score &middot; 212 tumours &middot; diagonal = balanced</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoNKBalance" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoNKBalance" hidden>
+          <b>What it is:</b> one dot per tumour. <b>X</b> = mean log2 expression of the activating ligands (MICA, MICB, ULBP1, PVR, NECTIN2). <b>Y</b> = mean log2 of the brakes (HLA-E, CD47, TGFB1). <b>How to read it:</b> dots below the diagonal have more activation than brake signal (NK-friendly); dots above it have more brake than activation. Signatures, not biology on their own: MICA, MICB and HLA-E are unquantified in this cohort, so the activating score is carried by PVR, NECTIN2 and ULBP1 and the brake by CD47 and TGFB1.
+        </div>
+        <div class="plot plot-nk" id="plotNKBalance"></div>
+      </figure>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardNKCoexpr">
+        <figcaption class="chart-head">
+          <div><h3>Which CAR targets move together?</h3><p class="chart-sub" id="nkCoSub">pairwise relationship of the 16 CAR targets across 212 tumours</p></div>
+          <div class="tools">
+            <div class="seg" id="nkMatrixMode" role="group" aria-label="Matrix value">
+              <button type="button" data-m="rho" class="is-on">Spearman rho</button>
+              <button type="button" data-m="copos">Co-positive %</button>
+            </div>
+            <button type="button" class="info-btn" data-info="infoNKCoexpr" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoNKCoexpr" hidden>
+          <b>What it is:</b> a 16 x 16 matrix, one row and column per CAR target. <b>Spearman rho</b> = rank correlation of expression across the 212 tumours; <b>Co-positive %</b> = share of tumours where both genes read above 3.0. <b>How to read it:</b> dark blue off-diagonal cells are pairs that turn on together, the raw material for a dual-target CAR or a logic gate; pale cells are pairs where a tumour usually has only one target. Click a cell for the gene card.
+        </div>
+        <div class="plot plot-matrix" id="plotNKCoexpr"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardNKFit">
+        <figcaption class="chart-head">
+          <div><h3>Which CAR targets track the NK balance</h3><p class="chart-sub">Spearman rho of each CAR target with the balance score across 212 tumours</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoNKFit" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoNKFit" hidden>
+          <b>What it is:</b> for each of the 16 CAR targets, the rank correlation between its expression and the NK balance score (activation minus brake). <b>How to read it:</b> positive rho means the target tends to be high in tumours whose NK signals are also activation-leaning; negative rho means the opposite. Correlations are small (all under 0.35), so treat this as hypothesis-generating, not as a biomarker.
+        </div>
+        <div class="plot plot-nkfit" id="plotNKFit"></div>
+      </figure>
+    </div>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerNK"></p>
+      <a class="btn primary next" href="#ch-mouse">Next: 03 Mouse translation
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== STEP 03 MOUSE -->
+  <section class="chapter wrap" id="ch-mouse" data-step="3">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">03</div>
       <div class="ch-titles">
         <p class="kicker">Translation &middot; RIP1-Tag2</p>
         <h2>Will it work in the mouse that grows the same tumour?</h2>
@@ -293,6 +410,17 @@
       </div>
     </figure>
 
+    <figure class="card chart-card reveal" id="cardVerdict">
+      <figcaption class="chart-head">
+        <div><h3>The decision, as a flow</h3><p class="chart-sub">28 panel genes &rarr; filters &rarr; verdict &middot; every gene ends in exactly one bucket</p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoVerdict" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoVerdict" hidden>
+        <b>What it is:</b> the verdict rule applied to all 28 genes as a <button class="term" data-term="sankey">Sankey</button> diagram. <b>How to read it:</b> first split: 16 CAR targets vs 12 reference genes. The 16 are then split by whether they read as expressed in both human PanNET and RIP1-Tag2 (flags in the bridge artifact), then by ectodomain identity at the 85% line. The buckets are 7 cross-reactive candidates, 4 requiring a murine surrogate, 5 xenograft-only and 12 reference genes. Widths are counts of genes and are conserved at every step.
+      </div>
+      <div class="plot plot-sankey3" id="plotVerdictSankey"></div>
+    </figure>
+
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerMouse"></p>
       <a class="btn primary next" href="#ch-vaccine">Next: the vaccine peptide
@@ -302,9 +430,9 @@
   </section>
 
   <!-- ===================================================== STEP 03 VACCINE -->
-  <section class="chapter wrap" id="ch-vaccine" data-step="3">
+  <section class="chapter wrap" id="ch-vaccine" data-step="4">
     <header class="ch-head reveal">
-      <div class="ch-index" aria-hidden="true">03</div>
+      <div class="ch-index" aria-hidden="true">04</div>
       <div class="ch-titles">
         <p class="kicker">Immunogenicity &middot; NET-EpiRank</p>
         <h2>Which peptide should a vaccine show to T cells?</h2>
@@ -317,19 +445,21 @@
         <figcaption class="chart-head">
           <div>
             <h3>SSTR2 in 3D</h3>
-            <p class="chart-sub">AlphaFold model &middot; coloured by topology and EpiRank hotspots</p>
+            <p class="chart-sub">AlphaFold model &middot; topology, hotspots, accessibility, experimental 7XNA overlay</p>
           </div>
           <div class="tools">
             <div class="seg" id="proteinMode" role="group" aria-label="Colour mode">
               <button type="button" data-mode="hotspot" class="is-on">Hotspots</button>
               <button type="button" data-mode="conserved">Mouse match</button>
+              <button type="button" data-mode="rsa">Accessibility</button>
+              <button type="button" data-mode="fit">7XNA fit</button>
             </div>
             <button type="button" class="chip toggle" id="proteinSpin" aria-pressed="true">Pause spin</button>
             <button type="button" class="info-btn" data-info="infoProtein" aria-label="How to read this chart" aria-expanded="false">?</button>
           </div>
         </figcaption>
         <div class="howto" id="infoProtein" hidden>
-          <b>What it is:</b> the <button class="term" data-term="sstr2">SSTR2</button> receptor from AlphaFold, coloured by topology: blue = extracellular loops where a binder can reach, grey = transmembrane helices, violet = intracellular. <b>Hotspots</b> lights the residues covered by the best peptides (bigger, warmer = higher <button class="term" data-term="epirank">NET-EpiRank</button>). <b>Mouse match</b> dots every extracellular residue: teal = identical in mouse, red = different. Drag to orbit; click a lit residue for its card.
+          <b>What it is:</b> the <button class="term" data-term="sstr2">SSTR2</button> receptor from AlphaFold, coloured by topology: blue = extracellular loops where a binder can reach, grey = transmembrane helices, violet = intracellular. <b>Hotspots</b> lights the residues covered by the best peptides (bigger, warmer = higher <button class="term" data-term="epirank">NET-EpiRank</button>). <b>Mouse match</b> dots every extracellular residue: teal = identical in mouse, red = different. <b>Accessibility</b> recolours the tube by relative solvent accessibility (blue = exposed, grey = buried). <b>7XNA fit</b> overlays the C-alpha atoms of the experimental SSTR2 structure 7XNA, superposed by Kabsch alignment (293 residues, C-alpha RMSD 3.4 A; residues more than 6 A from the model trace, such as the ICL3 loop, are hidden). Drag to orbit; click a lit residue for its card.
         </div>
         <div id="protein3d" class="scene3d protein-scene" aria-label="3D model of SSTR2 coloured by topology and peptide hotspots"></div>
         <div class="scene-legend" id="proteinLegend"></div>
@@ -388,6 +518,30 @@
       </figure>
     </div>
 
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardPopCov">
+        <figcaption class="chart-head">
+          <div><h3>Population coverage of the peptide sets</h3><p class="chart-sub">IEDB algorithm on AFND frequencies &middot; alleles with predicted IC50 &lt; 500 nM</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoPopCov" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoPopCov" hidden>
+          <b>What it is:</b> the share of people in each population expected to recognise at least one peptide of the set, given the <button class="term" data-term="hla">HLA</button> alleles each peptide is predicted to bind. It uses the IEDB Population Coverage 3.0.2 algorithm (Bui et al. 2006) with the AFND genotype frequencies shipped in that package, computed locally. <b>How to read it:</b> the two bars are the top 20 library peptides overall and the top 10 SSTR2 peptides. Compare populations: an allele panel tuned on Europe does worse in Africa. Prediction under the 500 nM cutoff, not a T-cell assay.
+        </div>
+        <div class="plot" id="plotPopCov"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardUniq">
+        <figcaption class="chart-head">
+          <div><h3>Self-similarity in the human proteome</h3><p class="chart-sub" id="uniqSub">how many other human proteins carry each peptide's central core &middot; 1,802 library peptides</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoUniq" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoUniq" hidden>
+          <b>What it is:</b> each library peptide was searched, through its central 9-mer (or the full 8-mer), against all 20,429 reviewed human proteins (UniProt Swiss-Prot), excluding proteins from the peptide's own gene. The histogram counts peptides by how many <i>other</i> human proteins carry that core. <b>How to read it:</b> a peptide with zero other carriers is sequence-unique; a peptide shared with many proteins could in principle break tolerance or hit the wrong cell. Click nothing; the per-peptide number is on each peptide card.
+        </div>
+        <div class="plot" id="plotUniq"></div>
+      </figure>
+    </div>
+
     <figure class="card chart-card reveal scorer-card" id="cardScorer">
       <figcaption class="chart-head">
         <div>
@@ -424,9 +578,9 @@
   </section>
 
   <!-- ===================================================== STEP 04 MODEL -->
-  <section class="chapter wrap" id="ch-model" data-step="4">
+  <section class="chapter wrap" id="ch-model" data-step="5">
     <header class="ch-head reveal">
-      <div class="ch-index" aria-hidden="true">04</div>
+      <div class="ch-index" aria-hidden="true">05</div>
       <div class="ch-titles">
         <p class="kicker">Validation &middot; the fine print</p>
         <h2>How do we know the model holds up?</h2>
@@ -516,16 +670,16 @@
 
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerModel"></p>
-      <a class="btn primary next" href="#ch-methods">Next: 05 Methods
+      <a class="btn primary next" href="#ch-methods">Next: 06 Methods
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </footer>
   </section>
 
   <!-- ===================================================== 05 METHODS -->
-  <section class="chapter wrap" id="ch-methods" data-step="5">
+  <section class="chapter wrap" id="ch-methods" data-step="6">
     <header class="ch-head reveal">
-      <div class="ch-index" aria-hidden="true">05</div>
+      <div class="ch-index" aria-hidden="true">06</div>
       <div class="ch-titles">
         <p class="kicker">Methods &middot; what we did, and how it could fail</p>
         <h2>Five steps from public files to a ranked hypothesis.</h2>
@@ -563,6 +717,30 @@
         <p class="dr-note"><code>modal run modal_pipeline.py</code> &middot; <code>modal run modal_analysis.py</code> &middot; <code>modal deploy modal_serve.py</code></p>
         <p class="dr-note">The mirror is static; the live scorer falls back to a client-side anchor model when the API is unreachable.</p>
       </div>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardSankeySafety">
+        <figcaption class="chart-head">
+          <div><h3>Safety tiers, as a flow</h3><p class="chart-sub">28 panel genes &rarr; vital-organ risk tier (counts conserved)</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoSankeySafety" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoSankeySafety" hidden>
+          <b>What it is:</b> the 28 genes split by the risk flag of the <button class="term" data-term="tws">Therapeutic Window Score</button>: the highest vital-organ expression decides clean (under 2.5), moderate (2.5 to 4.5) or high off-tumour risk (above 4.5). <b>How to read it:</b> the same 5 / 6 / 17 split holds in every cohort because the flag depends on GTEx organ expression, not on the tumour cohort.
+        </div>
+        <div class="plot plot-sankey3" id="plotSankeySafety"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardSankeyLibrary">
+        <figcaption class="chart-head">
+          <div><h3>The peptide library, as a flow</h3><p class="chart-sub">7 antigens &rarr; 8/9/10/11-mer windows &rarr; 16,134 peptides</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoSankeyLibrary" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoSankeyLibrary" hidden>
+          <b>What it is:</b> every sliding window of 8, 9, 10 and 11 residues from the seven NET antigens, as a <button class="term" data-term="sankey">Sankey</button> diagram. <b>How to read it:</b> each antigen sends its windows to the four length columns; every ribbon is an exact window count (for a protein of length L there are L - k + 1 windows of length k). The right column totals 16,134. Per-gene and per-length numbers are in <code>enrich_tables.json</code>.
+        </div>
+        <div class="plot plot-sankey3" id="plotSankeyLibrary"></div>
+      </figure>
     </div>
 
     <div class="grid cols-1-1">
@@ -608,16 +786,16 @@
 
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerMethods"></p>
-      <a class="btn primary next" href="#ch-conclusion">Next: 06 Conclusion
+      <a class="btn primary next" href="#ch-conclusion">Next: 07 Conclusion
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
     </footer>
   </section>
 
   <!-- ===================================================== 06 CONCLUSION -->
-  <section class="chapter wrap" id="ch-conclusion" data-step="6">
+  <section class="chapter wrap" id="ch-conclusion" data-step="7">
     <header class="ch-head reveal">
-      <div class="ch-index" aria-hidden="true">06</div>
+      <div class="ch-index" aria-hidden="true">07</div>
       <div class="ch-titles">
         <p class="kicker">Conclusion &middot; what the data support</p>
         <h2>Three working answers, one honest caveat.</h2>
@@ -661,6 +839,29 @@
         <p>NET-ImmunoAtlas is a <b>conceptual, AI-driven in-silico study</b>. Every result is a prediction computed from public data. None of it has been tested in a wet lab, and any part of it could be wrong.</p>
         <p>Use it to choose what to test next, not to decide what is true.</p>
         <p class="dr-note">This site is not a medical device and offers no clinical guidance. No patient data were used; all cohorts are public.</p>
+      </div>
+    </div>
+
+    <div class="grid cols-1-1">
+      <div class="card prose-card reveal quiz-card" id="cardQuiz">
+        <h3>Five-question self-check</h3>
+        <div id="quizBox" class="quiz-box"></div>
+        <div class="quiz-foot"><button type="button" class="btn primary sm" id="quizCheck">Check answers</button><span class="quiz-score" id="quizScore" aria-live="polite"></span></div>
+      </div>
+      <div class="card prose-card reveal" id="cardTake">
+        <h3>Take it with you</h3>
+        <p class="lede-sm">Everything on this page is a prediction. Download the tables, re-run a job, or print the page as a PDF.</p>
+        <div class="dl-row">
+          <button type="button" class="btn ghost sm" id="dlGenes">Genes CSV</button>
+          <button type="button" class="btn ghost sm" id="dlPeptides">Top peptides CSV</button>
+          <button type="button" class="btn ghost sm" id="dlSankey">Sankey tables CSV</button>
+          <button type="button" class="btn ghost sm" id="btnPrint">Print / PDF</button>
+        </div>
+        <ul class="limits" style="margin-top:14px">
+          <li><b>Re-run it:</b> <code>modal run modal_pipeline.py</code>, <code>modal run modal_analysis.py</code>, <code>modal run modal_enrich.py</code>.</li>
+          <li><b>Check it:</b> <code>python verify_build.py --url &lt;app&gt;</code> (62 static gates, 66 with the live app).</li>
+          <li><b>Question it:</b> every number above links back to a chart and an info note; if something looks too clean, check the cohort size first.</li>
+        </ul>
       </div>
     </div>
 

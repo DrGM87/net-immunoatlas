@@ -54,7 +54,7 @@
   var PLOT_CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false };
   var BOX_PLOT_CONFIG = { displayModeBar: false, responsive: true };
 
-  var state = { cohort: 'PanNET', trajOn: {}, window3d: false, proteinMode: 'hotspot', proteinSpin: true, scoreBusy: false };
+  var state = { cohort: 'PanNET', trajOn: {}, window3d: false, proteinMode: 'hotspot', proteinSpin: true, scoreBusy: false, nkMode: 'rho' };
   var D = null;   // { sur, bri, epi }
   var R = null;   // residue lookup
   var inst = { hero: null, protein: null, windowScene: null };
@@ -105,7 +105,7 @@
   var GLOSSARY = [
     { key: 'gep-net', term: 'GEP-NET', text: 'Gastro-enteropancreatic neuroendocrine tumour. A cancer of hormone-making neuroendocrine cells in the pancreas, small intestine, rectum or stomach. Usually slow-growing, sometimes spread to the liver.' },
     { key: 'pannet', term: 'PanNET', text: 'Pancreatic neuroendocrine tumour, the pancreatic subtype of GEP-NET. 113 samples in GSE98894 plus 33 in GSE118014 are used here.' },
-    { key: 'sstr2', term: 'SSTR2', text: 'Somatostatin receptor type 2. A seven-transmembrane receptor on neuroendocrine cells, already the target of somatostatin analogues and DOTATATE imaging, and the vaccine target of step 03.' },
+    { key: 'sstr2', term: 'SSTR2', text: 'Somatostatin receptor type 2. A seven-transmembrane receptor on neuroendocrine cells, already the target of somatostatin analogues and DOTATATE imaging, and the vaccine target of step 04.' },
     { key: 'surface-antigen', term: 'Surface protein (antigen)', text: 'A protein exposed on the outside of the cell membrane, where an antibody, a CAR-NK receptor or another immune receptor can reach it. Only a minority of proteins are reachable.' },
     { key: 'car-nk', term: 'CAR-NK cell', text: 'A natural killer cell engineered to carry a chimeric antigen receptor: an extracellular recognition domain (usually an scFv) fused to signalling domains. It kills any cell that displays its target.' },
     { key: 'nk-cell', term: 'NK cell (natural killer cell)', text: 'An innate lymphocyte that kills infected and tumour cells without prior sensitisation. CAR-NK therapy gives it a chimeric antigen receptor against a chosen surface protein; its own receptors (NKG2D, DNAM-1) also read stress ligands such as MICA, MICB, ULBP1, PVR and NECTIN2.' },
@@ -146,7 +146,13 @@
     { key: 'sankey', term: 'Sankey diagram', text: 'A flow diagram in which the width of each ribbon is proportional to a quantity moving from one stage to the next. Used here to show how samples and peptides flow from data sources into results.' },
     { key: 'correlation', term: 'Correlation (r)', text: 'A number between -1 and +1 describing how two variables move together. Here it is Pearson r between score components: near +1 means the two ingredients carry the same information.' },
     { key: 'bootstrap', term: 'Bootstrap confidence interval', text: 'Resample the measured items with replacement many times (2,000 here) and recompute the statistic; the middle 95% of those recomputations is the interval. It shows how much the headline number could move with a different sample of peptides.' },
-    { key: 'anchor', term: 'Anchor residue (P2 and P9)', text: 'The residues at the second and last position that slot into pockets of the HLA molecule. Different HLA types prefer different anchors; the fallback scorer uses training-data anchor frequencies.' }
+    { key: 'anchor', term: 'Anchor residue (P2 and P9)', text: 'The residues at the second and last position that slot into pockets of the HLA molecule. Different HLA types prefer different anchors; the fallback scorer uses training-data anchor frequencies.' },
+    { key: 'hpa', term: 'Human Protein Atlas (HPA)', text: 'A public database of RNA and antibody-based protein localisation across human tissues and cells. Its protein tissue specificity, distribution and expression cluster are used here as an orthogonal check on the RNA-based safety call.' },
+    { key: 'population-coverage', term: 'Population coverage', text: 'The share of people in a population expected to recognise at least one peptide of a set, given the HLA alleles each peptide is predicted to bind and the allele frequencies of that population. Computed with the IEDB Population Coverage 3.0.2 algorithm on AFND genotype frequencies.' },
+    { key: 'afnd', term: 'AFND', text: 'Allele Frequency Net Database: collated HLA allele frequencies by population. The IEDB population coverage tool ships a genotype frequency table derived from it; that table is what this atlas uses.' },
+    { key: 'proteome', term: 'Human proteome uniqueness', text: 'Whether the core of a peptide appears in any other human protein. Each peptide central 9-mer is searched against all 20,429 reviewed human proteins (UniProt Swiss-Prot), excluding the peptide own gene; zero other carriers means a sequence-unique epitope.' },
+    { key: 'sasa', term: 'Relative solvent accessibility (RSA)', text: 'How exposed a residue is on the protein surface, 0 (buried) to 1 (fully exposed), computed with Shrake-Rupley on the AlphaFold SSTR2 model normalised by the maximum accessibility of each amino acid. Exposed extracellular residues are the ones an antibody or scFv can touch.' },
+    { key: 'pdb', term: 'Experimental structure (7XNA)', text: 'A cryo-EM structure of SSTR2 from the Protein Data Bank. Its C-alpha atoms were superposed onto the AlphaFold model with a Kabsch alignment: 293 shared residues, C-alpha RMSD 3.4 A.' }
   ];
 
   function openGlossary(key) {
@@ -235,12 +241,12 @@
       var t = g.tumor[c] || {};
       return barRow(COHORT_LABEL[c] || c, (t.median || 0) / 12, fmt(t.median, 2) + ' / ' + pctTxt(t.pct_positive, 0), '');
     }).join('');
-    var tier1 = Object.keys(g.gtex.tier1).map(function (k) { return [k, g.gtex.tier1[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-    var organBars = tier1.map(function (p) {
-      var v = p[1];
-      var cls = v > 4.5 ? 'is-red' : (v > 2.5 ? 'is-amber' : 'is-teal');
-      return barRow(TISSUE_SHORT[p[0]] || p[0], v / 8, fmt(v, 2), cls);
-    }).join('');
+    var tier1 = Object.keys(g.gtex.tier1).map(function (k) { return [k, g.gtex.tier1[k]]; });
+    var radarItems = tier1.map(function (p) { return { label: TISSUE_SHORT[p[0]] || p[0], v: p[1] }; });
+    var organRadar = radarSvg(radarItems, 8);
+    var maxOrgan = tier1.reduce(function (a, b) { return b[1] > a[1] ? b : a; }, tier1[0]);
+    var hpaG = (D.hpa || {})[g.symbol] || null;
+    var hpaTxt = hpaG ? ((hpaG.protein_tissue_specificity || 'n/a') + (hpaG.tissue_expression_cluster ? ' \u00b7 ' + String(hpaG.tissue_expression_cluster).replace(/^Cluster \d+: /, '') : '')) : 'n/a';
     var tier2 = Object.keys(g.gtex.tier2).map(function (k) { return [k, g.gtex.tier2[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
     var tier2Rows = tier2.slice(0, 5).map(function (p) {
       return barRow(TISSUE_SHORT[p[0]] || p[0], p[1] / 8, fmt(p[1], 2), 'is-slate');
@@ -253,9 +259,11 @@
         (bg ? '<span class="badge badge-strict">' + esc(VERDICT_SHORT[bg.verdict] || bg.verdict) + '</span>' : '') + '</div>' +
       '<div class="dr-section"><div class="dr-section-title">Therapeutic Window Score &middot; 0 to 100</div><div class="dr-bars">' + twsBars + '</div></div>' +
       '<div class="dr-section"><div class="dr-section-title">Tumour median log2 &middot; percent positive</div><div class="dr-bars">' + tumorBars + '</div></div>' +
-      '<div class="dr-section"><div class="dr-section-title">Vital organs, tier 1 (log2)</div><div class="dr-bars">' + organBars + '</div></div>' +
+      '<div class="dr-section"><div class="dr-section-title">Vital organs, tier 1 (log2) &middot; radar, radius 0 to 8</div><div class="dr-radar">' + organRadar + '</div>' +
+        '<div class="dr-note">highest organ: ' + esc(TISSUE_SHORT[maxOrgan[0]] || maxOrgan[0]) + ' at ' + fmt(maxOrgan[1], 2) + ' log2 (red ring above 4.5)</div></div>' +
       '<div class="dr-section"><div class="dr-section-title">Reference tissues, tier 2 (log2)</div><div class="dr-bars">' + tier2Rows + '</div></div>' +
-      '<div class="dr-section"><div class="dr-kv" style="border-top:0"><span>UniProt</span><b>' + esc(g.uniprot_human || 'n/a') + '</b></div>' +
+      '<div class="dr-section"><div class="dr-kv" style="border-top:0"><span>HPA protein evidence</span><b>' + esc(hpaTxt) + '</b></div>' +
+        '<div class="dr-kv"><span>UniProt</span><b>' + esc(g.uniprot_human || 'n/a') + '</b></div>' +
         '<div class="dr-kv"><span>Mouse ortholog</span><b>' + esc(g.mouse_symbol || 'n/a') + ' ' + esc(g.uniprot_mouse || '') + '</b></div>' +
         '<div class="dr-kv"><span>Protein length</span><b>' + esc(g.human_protein_len || 'n/a') + ' aa</b></div>' +
         '<div class="dr-kv"><span>Ectodomain</span><b>' + (g.has_ectodomain ? (g.ectodomain_len + ' aa in ' + (g.ectodomain_segments || []).length + ' segments') : 'none annotated') + '</b></div>' +
@@ -318,7 +326,18 @@
         '<span class="badge badge-role">' + esc(p.gene) + ' ' + p.start + '-' + p.end + '</span>' +
         '<span class="badge badge-tmintra">' + p.length + ' aa</span>' +
         (p.mouse_identity_pct !== null && p.mouse_identity_pct !== undefined ? '<span class="badge ' + (p.mouse_identity_pct >= 100 ? 'badge-clean' : 'badge-caution') + '">mouse ' + fmt(p.mouse_identity_pct, 0) + '%</span>' : '') +
-        '<span class="badge badge-clean">EpiRank ' + fmt(p.epirank, 1) + '</span></div>' +
+        '<span class="badge badge-clean">EpiRank ' + fmt(p.epirank, 1) + '</span>' +
+        (function () {
+          var u = D.uniq && D.uniq.map ? D.uniq.map[p.peptide] : null;
+          if (!u) return '';
+          if (u[0] === 0) return '<span class="badge badge-clean">unique core in human proteome</span>';
+          return '<span class="badge badge-caution">core in ' + u[0] + ' other protein' + (u[0] > 1 ? 's' : '') + (u[1] && u[1].length ? ': ' + esc(u[1].join(', ')) : '') + '</span>';
+        })() +
+        (function () {
+          var io = D.tbl && D.tbl.iedb_overlap_payload ? D.tbl.iedb_overlap_payload[p.peptide] : null;
+          if (!io) return '';
+          return '<span class="badge badge-strict">IEDB assays: ' + io[0] + ' positive / ' + io[1] + ' negative</span>';
+        })() + '</div>' +
       '<div class="dr-section"><div class="dr-section-title">Contribution to the score</div><div class="dr-bars">' + parts + '</div></div>' +
       '<div class="dr-section"><div class="dr-section-title">Predicted IC50 per HLA type (nM, log scale)</div><div class="dr-bars">' + affRows + '</div>' +
         '<div class="dr-note">Under 50 nM strong (teal), under 500 nM weak to moderate (amber), above that unlikely (grey).</div></div>';
@@ -339,6 +358,7 @@
         '<span class="badge badge-tmintra">residue ' + r.pos + '</span></div>' +
       '<div class="dr-section"><div class="dr-kv" style="border-top:0"><span>Best NET-EpiRank</span><b>' + fmt(r.max_epirank, 1) + '</b></div>' +
         '<div class="dr-kv"><span>Best T-cell probability</span><b>' + fmt(r.max_p_tcr, 3) + '</b></div>' +
+        (D.stx && D.stx.rsa ? '<div class="dr-kv"><span>Relative solvent accessibility</span><b>' + fmt(D.stx.rsa[r.pos - 1], 2) + ' (0 buried, 1 exposed)</b></div>' : '') +
         '<div class="dr-kv"><span>Peptides covering this residue</span><b>' + r.n_peptides + '</b></div></div>' +
       '<div class="dr-section"><div class="dr-section-title">Top peptides covering residue ' + pos + '</div>' + (rows || '<div class="dr-note">No peptide window covers this position.</div>') + '</div>';
     openDrawer(esc(r.aa + r.pos) + ' <span class="sub">SSTR2 &middot; ' + esc(r.topology) + '</span>', body);
@@ -592,6 +612,9 @@
     renderRank();
     renderHeatmap();
     renderSafetyInsights();
+    renderMetastasis();
+    renderHpa();
+    initPlayground();
 
     $$('#cohortSeg button').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -601,6 +624,7 @@
         renderRank();
         renderHeatmap();
         renderSafetyInsights();
+        renderPlayground();
         if (state.window3d) mountWindow3D(true);
       });
     });
@@ -759,6 +783,7 @@
     renderTraj();
     renderQuad();
     renderDomains();
+    renderVerdictSankey();
     var ans = $('#answerMouse');
     if (ans) {
       var car = D.bri.genes.filter(function (g) { return g.role === 'CAR_Target'; });
@@ -782,6 +807,10 @@
     var common = '<span><i style="background:' + C.blue + '"></i>extracellular loop</span><span><i style="background:#98A3B8"></i>transmembrane</span><span><i style="background:#B7A6F5"></i>intracellular</span>';
     if (state.proteinMode === 'conserved') {
       leg.innerHTML = common + '<span><i style="background:' + C.teal + '"></i>identical in mouse (79)</span><span><i style="background:' + C.red + '"></i>different (15)</span>';
+    } else if (state.proteinMode === 'rsa') {
+      leg.innerHTML = '<span><i style="background:#9AA3B5"></i>buried</span><span class="ramp"><i style="background:linear-gradient(90deg,#9AA3B5,#2E5BFF)"></i>exposed (solvent accessibility)</span><span>AlphaFold model, Shrake-Rupley</span>';
+    } else if (state.proteinMode === 'fit') {
+      leg.innerHTML = common + '<span><i style="background:#14161A"></i>C-alpha of experimental 7XNA (286 of 293 residues, C-alpha RMSD 3.4 A over all)</span>';
     } else {
       leg.innerHTML = common + '<span><i style="background:' + C.amber + '"></i>hotspot sphere: bigger, redder = higher EpiRank</span>';
     }
@@ -792,6 +821,7 @@
     if (window.Atlas3D && window.Atlas3D.available()) {
       inst.protein = window.Atlas3D.mountProtein('protein3d', {
         residues: epi.topology.residues, mode: state.proteinMode,
+        rsa: (D.stx && D.stx.rsa) || null, exp: (D.stx && D.stx.exp) || null,
         labels: [{ pos: 193, text: 'ECL2', dx: 16, dy: -4 }, { pos: 111, text: 'ECL1', dx: -66, dy: -8 }],
         onHover: residueTip, onPick: function (pos) { hideTip(); openResidueDrawer(pos); }
       });
@@ -822,6 +852,8 @@
     renderResidueTrack();
     renderHlaHeatmap();
     renderTopPeptides();
+    renderPopCov();
+    renderUniq();
     initScorer();
 
     var top = D.epi.peptides.slice().sort(function (a, b) { return b.epirank - a.epirank; })[0];
@@ -1201,6 +1233,8 @@
     buildIedbSankey();
     buildRobustness();
     buildLoo();
+    renderSankeySafety();
+    renderSankeyLibrary();
     var rob = D.rob || {};
     var mc = rob.monte_carlo || null;
     var loo = rob.leave_one_out || {};
@@ -1478,6 +1512,503 @@
     }
   }
 
+  // ================================================================== v4 enrichment charts
+  function spearmanRanks(a, b) {
+    function ranks(v) {
+      var idx = v.map(function (_, i) { return i; }).sort(function (i, j) { return v[i] - v[j]; });
+      var r = new Array(v.length); var i = 0;
+      while (i < v.length) {
+        var j = i;
+        while (j + 1 < v.length && v[idx[j + 1]] === v[idx[i]]) j++;
+        var avg = (i + j) / 2 + 1;
+        for (var k = i; k <= j; k++) r[idx[k]] = avg;
+        i = j + 1;
+      }
+      return r;
+    }
+    var ra = ranks(a), rb = ranks(b), n = ra.length, ma = 0, mb = 0, num = 0, da = 0, db = 0;
+    for (var i = 0; i < n; i++) { ma += ra[i]; mb += rb[i]; }
+    ma /= n; mb /= n;
+    for (var j = 0; j < n; j++) { num += (ra[j] - ma) * (rb[j] - mb); da += (ra[j] - ma) * (ra[j] - ma); db += (rb[j] - mb) * (rb[j] - mb); }
+    return num / Math.sqrt((da || 1) * (db || 1));
+  }
+
+  function radarSvg(items, maxV) {
+    var n = items.length, cx = 180, cy = 138, RAD = 92;
+    function pt(i, frac) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [cx + Math.cos(a) * RAD * frac, cy + Math.sin(a) * RAD * frac];
+    }
+    var maxItem = items.reduce(function (a, b) { return (b.v || 0) > (a.v || 0) ? b : a; }, items[0]);
+    var col = maxItem.v > 4.5 ? C.red : (maxItem.v > 2.5 ? C.amber : C.teal);
+    var s = '<svg viewBox="0 0 360 272" class="radar" role="img" aria-label="Radar chart of vital organ expression">';
+    [0.25, 0.5, 0.75, 1].forEach(function (fr) {
+      var ps = []; for (var i = 0; i < n; i++) { var p = pt(i, fr); ps.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); }
+      s += '<polygon points="' + ps.join(' ') + '" fill="none" stroke="rgba(20,22,26,' + (fr === 1 ? 0.3 : 0.1) + ')" stroke-width="1"/>';
+    });
+    for (var i2 = 0; i2 < n; i2++) { var q = pt(i2, 1); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="rgba(20,22,26,0.12)" stroke-width="1"/>'; }
+    var poly = [], labels = '';
+    items.forEach(function (it, i) {
+      var f = Math.max(0.02, Math.min(1, (it.v || 0) / maxV));
+      var p = pt(i, f); poly.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+      var lp = pt(i, 1.22);
+      var anchor = Math.abs(lp[0] - cx) < 8 ? 'middle' : (lp[0] > cx ? 'start' : 'end');
+      labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + (lp[1] < cy ? 2 : 8)).toFixed(1) + '" text-anchor="' + anchor + '" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="' + C.muted + '">' + esc(it.label) + '</text>';
+      s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="' + col + '"/>';
+    });
+    s += '<polygon points="' + poly.join(' ') + '" fill="' + hexA(col, 0.16) + '" stroke="' + col + '" stroke-width="1.8"/>';
+    s += labels + '</svg>';
+    return s;
+  }
+
+  // ---- step 01 extras
+  function renderMetastasis() {
+    var el = $('#plotMetastasis'); if (!el) return;
+    var rows = [];
+    D.sur.genes.forEach(function (g) {
+      var a = (g.tumor || {}).PanNET_Primary, b = (g.tumor || {}).PanNET_Metastasis;
+      if (!a || !b || num(a.median) === null || num(b.median) === null) return;
+      rows.push({ sym: g.symbol, p: a.median, m: b.median, d: b.median - a.median });
+    });
+    if (!rows.length) { el.innerHTML = '<div class="scene-fallback">Primary vs metastasis medians are not present in this bundle.</div>'; return; }
+    rows.sort(function (x, y) { return x.d - y.d; });
+    var ys = rows.map(function (r) { return r.sym; });
+    var lx = [], ly = [];
+    rows.forEach(function (r) { lx.push(r.p, r.m, null); ly.push(r.sym, r.sym, null); });
+    var traces = [
+      { type: 'scatter', mode: 'lines', x: lx, y: ly, line: { color: 'rgba(20,22,26,0.24)', width: 1.5 }, hoverinfo: 'skip' },
+      { type: 'scatter', mode: 'markers', x: rows.map(function (r) { return r.p; }), y: ys,
+        marker: { size: 8, color: '#E2E8F0', line: { color: '#94A3B8', width: 1.2 } },
+        hovertemplate: '%{y} &middot; primary %{x:.2f}<extra></extra>' },
+      { type: 'scatter', mode: 'markers', x: rows.map(function (r) { return r.m; }), y: ys, customdata: rows.map(function (r) { return r.d; }),
+        marker: { size: 10, color: rows.map(function (r) { return r.d > 0 ? C.red : C.teal; }), line: { color: '#fff', width: 1 }, opacity: 0.92 },
+        hovertemplate: '%{y} &middot; metastasis %{x:.2f}<br>delta %{customdata:+.2f} log2<extra></extra>' }
+    ];
+    var layout = baseLayout({
+      margin: { l: 74, r: 22, t: 30, b: 40 },
+      xaxis: axis({ title: { text: 'median log2 expression', font: { size: 11, color: C.muted } }, fixedrange: true, zeroline: false }),
+      yaxis: axis({ type: 'category', showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 9.4, color: C.ink2 } }),
+      annotations: [{ x: 0, y: 1.02, xref: 'paper', yref: 'paper', xanchor: 'left', yanchor: 'bottom', showarrow: false, text: 'grey = primary (n=83) \u00b7 coloured = metastasis (n=30) \u00b7 red = gained, teal = lost', font: { family: 'IBM Plex Mono, monospace', size: 9, color: C.muted } }]
+    });
+    plot(el, traces, layout);
+    if (el.removeAllListeners) el.removeAllListeners('plotly_click');
+    if (el.on) el.on('plotly_click', function (ev) { var q = ev.points && ev.points[0]; if (q && q.y) openGeneDrawer(q.y); });
+  }
+
+  function renderHpa() {
+    var el = $('#hpaList'); if (!el || !D.hpa) return;
+    var arr = D.sur.genes.slice().sort(function (a, b) { return ((b.tws || {}).PanNET || {}).score - ((a.tws || {}).PanNET || {}).score; });
+    var html = arr.map(function (g) {
+      var h = D.hpa[g.symbol] || {};
+      var flag = ((g.tws || {}).PanNET || {}).risk_flag || g.risk_flag || 'UNKNOWN';
+      var shortLbl = { CLEAN_VITAL_WINDOW: 'Clean', MODERATE_CAUTION: 'Caution', HIGH_OFF_TUMOR_RISK: 'High risk', UNKNOWN: 'n/a' };
+      var spec = h.protein_tissue_specificity || 'n/a';
+      var dist = h.protein_tissue_distribution || '';
+      var clu = String(h.tissue_expression_cluster || '').replace(/^Cluster \d+: /, '');
+      return '<div class="hpa-row">' +
+        '<button type="button" class="hpa-gene" data-gene="' + esc(g.symbol) + '">' + esc(g.symbol) + '</button>' +
+        '<span class="badge ' + (TIER_BADGE[flag] || 'badge-tmintra') + '">' + esc(shortLbl[flag] || flag) + '</span>' +
+        '<span class="hpa-spec">' + esc(spec) + (dist && dist !== spec ? ' &middot; ' + esc(dist) : '') + '</span>' +
+        '<span class="hpa-clu" title="' + esc(h.tissue_expression_cluster || '') + '">' + esc(clu) + '</span>' +
+      '</div>';
+    }).join('');
+    el.innerHTML = '<div class="hpa-head"><span>gene</span><span>RNA call</span><span>HPA protein evidence</span><span>expression cluster</span></div>' + html;
+    $$('#hpaList .hpa-gene').forEach(function (b) { b.addEventListener('click', function () { openGeneDrawer(b.dataset.gene); }); });
+  }
+
+  var PG = { w1: 60, w2: 30, w3: 10 };
+  function pgScores() {
+    var tot = PG.w1 + PG.w2 + PG.w3; if (!tot) tot = 1;
+    var a = PG.w1 / tot, b = PG.w2 / tot, c = PG.w3 / tot;
+    var rows = D.sur.genes.map(function (g) {
+      var tw = (g.tws || {})[state.cohort] || {};
+      return { sym: g.symbol, s: 100 * (a * (tw.window_norm || 0) + b * (tw.pct_positive_norm || 0) + c * (tw.has_ectodomain ? 1 : 0)), flag: tw.risk_flag || g.risk_flag || 'UNKNOWN', shipped: tw.score || 0 };
+    });
+    rows.sort(function (x, y) { return y.s - x.s; });
+    return { rows: rows, w: [a, b, c] };
+  }
+  function renderPlayground() {
+    var el = $('#plotPlayground'); if (!el) return;
+    var res = pgScores();
+    var top = res.rows.slice(0, 14);
+    var trace = {
+      type: 'bar', orientation: 'h',
+      x: top.map(function (r) { return r.s; }).reverse(), y: top.map(function (r) { return r.sym; }).reverse(),
+      marker: { color: top.map(function (r) { return TIER_COLOR[r.flag] || '#94A3B8'; }).reverse() },
+      text: top.map(function (r) { return fmt(r.s, 1); }).reverse(), textposition: 'outside', cliponaxis: false,
+      textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink },
+      customdata: top.map(function (r) { return r.shipped; }).reverse(),
+      hovertemplate: '<b>%{y}</b><br>re-weighted %{x:.1f} &middot; shipped %{customdata:.1f}<extra></extra>'
+    };
+    plot(el, [trace], baseLayout({
+      margin: { l: 68, r: 48, t: 8, b: 34 }, bargap: 0.36,
+      xaxis: axis({ title: { text: 're-weighted Therapeutic Window Score (0 to 100)', font: { size: 11, color: C.muted } }, range: [0, 112], fixedrange: true }),
+      yaxis: axis({ type: 'category', showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 } })
+    }));
+    var rho = spearmanRanks(res.rows.map(function (r) { return r.s; }), res.rows.map(function (r) { return r.shipped; }));
+    var note = $('#pgNote'); if (note) note.textContent = 'rank correlation with shipped order: rho ' + rho.toFixed(2) + (Math.abs(rho - 1) < 0.001 ? ' (same order as shipped)' : '');
+    var lab = $('#pgWeights'); if (lab) lab.textContent = 'weights ' + Math.round(res.w[0] * 100) + ' / ' + Math.round(res.w[1] * 100) + ' / ' + Math.round(res.w[2] * 100);
+    var coh = $('#pgCohort'); if (coh) coh.textContent = COHORT_LABEL[state.cohort] || state.cohort;
+  }
+  function initPlayground() {
+    ['1', '2', '3'].forEach(function (i) {
+      var inp = $('#pgW' + i), out = $('#pgW' + i + 'o');
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        PG['w' + i] = Number(inp.value) || 0;
+        if (out) out.textContent = inp.value;
+        renderPlayground();
+      });
+    });
+    renderPlayground();
+  }
+
+  // ---- step 02 NK synapse
+  var NK_COHORT_COLOR = { PanNET: C.blue, siNET: C.teal, rNET: C.amber };
+  function renderNKPanel() {
+    var el = $('#plotNKPanel'); if (!el || !D.nk) return;
+    var order = ['PVR', 'NECTIN2', 'ULBP1', 'MICA', 'MICB', 'CD47', 'TGFB1', 'HLA-E', 'IL15'];
+    var cohorts = ['PanNET', 'siNET', 'rNET'];
+    var traces = cohorts.map(function (c) {
+      var cs = (D.nk.nk_panel || {})[c] || { genes: {}, n: 0 };
+      return {
+        type: 'scatter', mode: 'markers', name: c + ' (n=' + cs.n + ')',
+        x: order.map(function (g) { return ((cs.genes || {})[g] || {}).pct_positive || 0; }),
+        y: order,
+        customdata: order.map(function (g) { var r = ((cs.genes || {})[g] || {}); return [fmt(r.median, 2), r.role || '']; }),
+        marker: { size: 11, color: NK_COHORT_COLOR[c], opacity: 0.88, line: { color: '#fff', width: 1.1 } },
+        hovertemplate: '<b>%{y}</b> &middot; ' + c + '<br>positive %{x:.1f}% &middot; median %{customdata[0]} log2<br>%{customdata[1]}<extra></extra>'
+      };
+    });
+    plot(el, traces, baseLayout({
+      margin: { l: 78, r: 18, t: 42, b: 44 }, showlegend: true,
+      legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.18, font: { family: 'DM Sans, sans-serif', size: 10.5, color: C.ink2 } },
+      xaxis: axis({ title: { text: 'percent of tumours positive (log2 > 3)', font: { size: 11, color: C.muted } }, range: [-2, 104], fixedrange: true }),
+      yaxis: axis({ type: 'category', categoryorder: 'array', categoryarray: order.slice().reverse(), showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 } })
+    }));
+  }
+
+  function renderNKBalance() {
+    var el = $('#plotNKBalance'); if (!el || !D.nk) return;
+    var S = D.nk.samples || [];
+    var av = S.map(function (s) { return s.a; }), iv = S.map(function (s) { return s.i; });
+    var lo = Math.min.apply(null, av.concat(iv)) - 0.25, hi = Math.max.apply(null, av.concat(iv)) + 0.25;
+    var cohorts = ['PanNET', 'siNET', 'rNET'];
+    var traces = cohorts.map(function (c) {
+      var sub = S.filter(function (s) { return s.c === c; });
+      return {
+        type: 'scatter', mode: 'markers', name: c + ' (' + sub.length + ')',
+        x: sub.map(function (s) { return s.a; }), y: sub.map(function (s) { return s.i; }),
+        customdata: sub.map(function (s) { return [s.s, s.b]; }),
+        marker: { size: 8, color: NK_COHORT_COLOR[c], opacity: 0.78, line: { color: '#fff', width: 0.8 } },
+        hovertemplate: '<b>' + c + '</b> &middot; %{customdata[0]}<br>activation %{x:.2f} &middot; brake %{y:.2f}<br>balance %{customdata[1]:.2f}<extra></extra>'
+      };
+    });
+    traces.push({ type: 'scatter', mode: 'lines', x: [lo, hi], y: [lo, hi], line: { color: C.ink, width: 1.1, dash: 'dash' }, hoverinfo: 'skip', showlegend: false });
+    plot(el, traces, baseLayout({
+      margin: { l: 54, r: 18, t: 42, b: 46 }, showlegend: true,
+      legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.18, font: { family: 'DM Sans, sans-serif', size: 10.5, color: C.ink2 } },
+      xaxis: axis({ title: { text: 'activation ligands (mean log2)', font: { size: 11, color: C.muted } }, range: [lo, hi], fixedrange: true, zeroline: false }),
+      yaxis: axis({ title: { text: 'brake ligands (mean log2)', font: { size: 11, color: C.muted } }, range: [lo, hi], fixedrange: true, zeroline: false }),
+      annotations: [{ x: 0.98, y: 0.04, xref: 'paper', yref: 'paper', xanchor: 'right', showarrow: false, text: 'below the line = activation-leaning', font: { family: 'IBM Plex Mono, monospace', size: 8.8, color: C.tealInk } }]
+    }));
+  }
+
+  function renderNKCoexpr() {
+    var el = $('#plotNKCoexpr'); if (!el || !D.nk) return;
+    var genes = D.nk.car_genes || [];
+    var mode = state.nkMode || 'rho';
+    var Z = mode === 'rho' ? D.nk.coexpr : D.nk.copos;
+    var maxAbs = 0;
+    if (mode === 'rho') Z.forEach(function (row, i) { row.forEach(function (v, j) { if (i !== j) maxAbs = Math.max(maxAbs, Math.abs(v)); }); });
+    if (maxAbs < 0.05) maxAbs = 0.05;
+    var trace = {
+      type: 'heatmap', z: Z, x: genes, y: genes, xgap: 2, ygap: 2,
+      colorscale: mode === 'rho' ? [[0, '#DC3B2E'], [0.5, '#F1EFE9'], [1, '#2E5BFF']] : [[0, '#F1EFE9'], [1, '#1F3FD6']],
+      zmin: mode === 'rho' ? -maxAbs : 0, zmax: mode === 'rho' ? maxAbs : 1, zmid: mode === 'rho' ? 0 : null,
+      colorbar: { thickness: 9, len: 0.72, tickfont: { family: 'IBM Plex Mono, monospace', size: 9, color: C.muted }, outlinewidth: 0, ticks: '' },
+      hovertemplate: '%{y} vs %{x}<br>' + (mode === 'rho' ? 'rho %{z:.3f}' : 'co-positive %{z:.1%}') + '<extra></extra>'
+    };
+    if (mode !== 'rho') delete trace.zmid;
+    plot(el, [trace], baseLayout({
+      margin: { l: 72, r: 6, t: 10, b: 64 },
+      xaxis: axis({ tickangle: -52, showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 8.8, color: C.ink2 } }),
+      yaxis: axis({ autorange: 'reversed', showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 8.8, color: C.ink2 } })
+    }));
+    if (el.removeAllListeners) el.removeAllListeners('plotly_click');
+    if (el.on) el.on('plotly_click', function (ev) { var q = ev.points && ev.points[0]; if (q && q.y) openGeneDrawer(q.y); });
+  }
+
+  function renderNKFit() {
+    var el = $('#plotNKFit'); if (!el || !D.nk) return;
+    var arr = (D.nk.corr_with_balance || []).slice().sort(function (a, b) { return a.rho - b.rho; });
+    var lo = Math.min.apply(null, arr.map(function (d) { return d.rho; })), hi = Math.max.apply(null, arr.map(function (d) { return d.rho; }));
+    plot(el, [{
+      type: 'bar', orientation: 'h', x: arr.map(function (d) { return d.rho; }), y: arr.map(function (d) { return d.gene; }),
+      marker: { color: arr.map(function (d) { return d.rho >= 0 ? C.blue : C.red; }) },
+      text: arr.map(function (d) { return (d.rho >= 0 ? '+' : '') + d.rho.toFixed(2); }), textposition: 'outside', cliponaxis: false,
+      textfont: { family: 'IBM Plex Mono, monospace', size: 9.4, color: C.ink },
+      hovertemplate: '<b>%{y}</b><br>rho with NK balance %{x:+.3f}<extra></extra>'
+    }], baseLayout({
+      margin: { l: 62, r: 44, t: 8, b: 34 }, bargap: 0.34,
+      xaxis: axis({ title: { text: 'Spearman rho with NK balance', font: { size: 11, color: C.muted } }, range: [lo - 0.06, hi + 0.12], fixedrange: true }),
+      yaxis: axis({ type: 'category', showgrid: false, fixedrange: true, showline: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 } })
+    }));
+  }
+
+  function buildNK() {
+    if (!D.nk) return;
+    renderNKPanel(); renderNKBalance(); renderNKCoexpr(); renderNKFit();
+    $$('#nkMatrixMode button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.nkMode = b.dataset.m;
+        $$('#nkMatrixMode button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        renderNKCoexpr();
+        var sub = $('#nkCoSub');
+        if (sub) sub.textContent = state.nkMode === 'copos' ? 'percent of the 212 tumours where both genes read above 3.0 (log2)' : 'Spearman rho of expression between the 16 CAR targets across 212 tumours';
+      });
+    });
+    var fit = D.nk.fitness_by_cohort || {};
+    var top = (D.nk.corr_with_balance || [])[0] || {};
+    var ans = $('#answerNK');
+    if (ans) {
+      ans.innerHTML = 'Across <b>212</b> GSE98894 tumours the NK balance has a median of <b>' + fmt((fit.ALL || {}).median, 2) + '</b> log2 (activation minus brake): the brakes win on average, and the activation ligands actually measured here are <b>PVR</b> and <b>NECTIN2</b> (MICA, MICB and HLA-E read zero in this cohort). The CAR target most aligned with an activation-leaning NK environment is <b>' + esc(top.gene || 'n/a') + '</b> (rho ' + fmt(top.rho, 2) + '), a weak association by design, so read it as hypothesis-generating only.';
+    }
+  }
+
+  // ---- sankeys (v4)
+  function sankeyLayout(extra) {
+    return baseLayout(Object.assign({ margin: { l: 8, r: 8, t: 8, b: 8 } }, extra || {}));
+  }
+  function renderVerdictSankey() {
+    var el = $('#plotVerdictSankey'); if (!el) return;
+    var genes = D.bri.genes || [];
+    var car = genes.filter(function (g) { return g.role === 'CAR_Target'; });
+    var refN = genes.length - car.length;
+    var exp = car.filter(function (g) { return g.expressed_in_human_pannet && g.expressed_in_rip1tag2_tumor; });
+    var notExp = car.length - exp.length;
+    var cross = exp.filter(function (g) { return g.verdict === 'Cross-Reactive scFv Candidate'; }).length;
+    var surr = exp.filter(function (g) { return g.verdict === 'Requires Murine Surrogate scFv'; }).length;
+    var xeno = car.filter(function (g) { return String(g.verdict).indexOf('NSG') === 0; }).length;
+    var N = ['28 panel genes', 'CAR-NK targets ' + car.length, 'Reference genes ' + refN, 'Expressed in both ' + exp.length, 'Not in human PanNET ' + notExp, 'Cross-reactive ' + cross, 'Mouse surrogate ' + surr, 'Xenograft only ' + xeno];
+    var NC = [C.ink, C.blue, '#94A3B8', C.teal, C.violet, C.teal, C.amber, C.violet];
+    var L = [[0, 1, car.length, 'rgba(46,91,255,0.28)'], [0, 2, refN, 'rgba(148,163,184,0.30)'], [1, 3, exp.length, 'rgba(15,157,140,0.28)'], [1, 4, notExp, 'rgba(109,74,255,0.28)'], [3, 5, cross, 'rgba(15,157,140,0.34)'], [3, 6, surr, 'rgba(225,144,0,0.34)'], [4, 7, xeno, 'rgba(109,74,255,0.34)']];
+    plot(el, [{
+      type: 'sankey', arrangement: 'snap',
+      node: { label: N, color: NC, x: [0.02, 0.25, 0.25, 0.52, 0.52, 0.80, 0.80, 0.80], y: [0.50, 0.30, 0.80, 0.22, 0.55, 0.10, 0.36, 0.72], pad: 18, thickness: 15, line: { width: 0 }, font: { family: 'DM Sans, sans-serif', size: 11.5, color: C.ink } },
+      link: { source: L.map(function (l) { return l[0]; }), target: L.map(function (l) { return l[1]; }), value: L.map(function (l) { return l[2]; }), color: L.map(function (l) { return l[3]; }) },
+      hoverlabel: { bgcolor: '#14161A', font: { family: 'DM Sans, sans-serif', size: 12, color: '#fff' } }
+    }], { font: { family: 'DM Sans, sans-serif', size: 11.5 }, margin: { l: 8, r: 8, t: 8, b: 8 }, paper_bgcolor: 'rgba(0,0,0,0)' }, PLOT_CONFIG);
+  }
+  function renderSankeySafety() {
+    var el = $('#plotSankeySafety'); if (!el) return;
+    var counts = { clean: 0, mod: 0, high: 0 };
+    D.sur.genes.forEach(function (g) {
+      var f = ((g.tws || {}).PanNET || {}).risk_flag || g.risk_flag;
+      if (f === 'CLEAN_VITAL_WINDOW') counts.clean++; else if (f === 'MODERATE_CAUTION') counts.mod++; else if (f === 'HIGH_OFF_TUMOR_RISK') counts.high++;
+    });
+    var tot = counts.clean + counts.mod + counts.high;
+    var N = ['28 panel genes', 'Clean window ' + counts.clean, 'Moderate caution ' + counts.mod, 'High off-tumour risk ' + counts.high];
+    var NC = [C.ink, C.teal, C.amber, C.red];
+    plot(el, [{
+      type: 'sankey', arrangement: 'snap',
+      node: { label: N, color: NC, x: [0.02, 0.62, 0.62, 0.62], y: [0.5, 0.15, 0.5, 0.85], pad: 20, thickness: 15, line: { width: 0 }, font: { family: 'DM Sans, sans-serif', size: 11.5, color: C.ink } },
+      link: { source: [0, 0, 0], target: [1, 2, 3], value: [counts.clean, counts.mod, counts.high], color: ['rgba(15,157,140,0.32)', 'rgba(225,144,0,0.32)', 'rgba(220,59,46,0.30)'] }
+    }], { font: { family: 'DM Sans, sans-serif', size: 11.5 }, margin: { l: 8, r: 8, t: 8, b: 8 }, paper_bgcolor: 'rgba(0,0,0,0)' }, PLOT_CONFIG);
+  }
+  function renderSankeyLibrary() {
+    var el = $('#plotSankeyLibrary'); if (!el) return;
+    if (!D.tbl || !D.tbl.length_by_gene) { el.innerHTML = '<div class="scene-fallback">enrich_tables.json is not in this bundle.</div>'; return; }
+    var by = D.tbl.length_by_gene;
+    var genes = Object.keys(by);
+    var lens = ['8', '9', '10', '11'];
+    var n = genes.length;
+    var N = [], NC = [], X = [], Y = [];
+    genes.forEach(function (g, i) {
+      var tot = lens.reduce(function (a, l) { return a + (by[g][l] || 0); }, 0);
+      N.push(g + ' ' + tot.toLocaleString('en-US')); NC.push(GENE_COLOR[g] || C.slate);
+      X.push(0.02); Y.push(0.08 + i * (0.84 / Math.max(1, n - 1)));
+    });
+    lens.forEach(function (l, j) {
+      N.push(l + '-mers ' + (D.tbl.length_totals[l] || 0).toLocaleString('en-US')); NC.push(C.slate);
+      X.push(0.50); Y.push(0.14 + j * 0.24);
+    });
+    N.push('16,134 windows scored'); NC.push(C.ink); X.push(0.88); Y.push(0.5);
+    var src = [], tgt = [], val = [], col = [];
+    genes.forEach(function (g, i) {
+      lens.forEach(function (l, j) {
+        var v = by[g][l] || 0; if (!v) return;
+        src.push(i); tgt.push(n + j); val.push(v); col.push(hexA(GENE_COLOR[g] || C.slate, 0.26));
+      });
+    });
+    lens.forEach(function (l, j) {
+      src.push(n + j); tgt.push(n + lens.length); val.push(D.tbl.length_totals[l] || 0); col.push('rgba(100,116,139,0.22)');
+    });
+    plot(el, [{
+      type: 'sankey', arrangement: 'snap',
+      node: { label: N, color: NC, x: X, y: Y, pad: 14, thickness: 14, line: { width: 0 }, font: { family: 'DM Sans, sans-serif', size: 10.5, color: C.ink } },
+      link: { source: src, target: tgt, value: val, color: col }
+    }], { font: { family: 'DM Sans, sans-serif', size: 10.5 }, margin: { l: 8, r: 8, t: 8, b: 8 }, paper_bgcolor: 'rgba(0,0,0,0)' }, PLOT_CONFIG);
+  }
+
+  // ---- step 04 extras: population coverage + uniqueness
+  function renderPopCov() {
+    var el = $('#plotPopCov'); if (!el || !D.pcov) return;
+    var pops = D.pcov.meta.populations || [];
+    var sets = D.pcov.sets || {};
+    function tr(set, name, col) {
+      var s = sets[set] || { cov: {}, avg: {} };
+      return {
+        type: 'bar', name: name, x: pops.map(function (p) { return p; }), y: pops.map(function (p) { return s.cov[p]; }),
+        marker: { color: col },
+        text: pops.map(function (p) { return fmt(s.cov[p], 1) + '%'; }), textposition: 'outside', cliponaxis: false,
+        textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink },
+        customdata: pops.map(function (p) { return s.avg[p]; }),
+        hovertemplate: '<b>%{x}</b> &middot; ' + name + '<br>coverage %{y:.1f}% &middot; avg hits %{customdata:.1f}<extra></extra>'
+      };
+    }
+    plot(el, [tr('top20_all', 'Top 20 peptides', C.blue), tr('sstr2_top10', 'Top 10 SSTR2 peptides', C.teal)], baseLayout({
+      margin: { l: 50, r: 16, t: 42, b: 40 }, barmode: 'group', bargap: 0.34, bargroupgap: 0.12, showlegend: true,
+      legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.18, font: { family: 'DM Sans, sans-serif', size: 10.5, color: C.ink2 } },
+      xaxis: axis({ type: 'category', showgrid: false, fixedrange: true }),
+      yaxis: axis({ title: { text: 'population coverage (%)', font: { size: 11, color: C.muted } }, range: [0, 112], fixedrange: true })
+    }));
+  }
+  function renderUniq() {
+    var el = $('#plotUniq'); if (!el || !D.uniq || !D.uniq.map) return;
+    var counts = {}; var max = 0, tot = 0, zero = 0;
+    Object.keys(D.uniq.map).forEach(function (k) {
+      var v = D.uniq.map[k][0]; counts[v] = (counts[v] || 0) + 1; tot++; if (v === 0) zero++; if (v > max) max = v;
+    });
+    var xs = [], ys = [];
+    for (var i = 0; i <= max; i++) { xs.push(String(i)); ys.push(counts[i] || 0); }
+    plot(el, [{
+      type: 'bar', x: xs, y: ys,
+      marker: { color: xs.map(function (x) { return x === '0' ? C.teal : C.amber; }) },
+      text: ys.map(function (y) { return y.toLocaleString('en-US'); }), textposition: 'outside', cliponaxis: false,
+      textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink },
+      hovertemplate: '%{x} other human proteins<br>%{y} peptides<extra></extra>'
+    }], baseLayout({
+      margin: { l: 54, r: 16, t: 22, b: 46 }, bargap: 0.36,
+      xaxis: axis({ type: 'category', showgrid: false, fixedrange: true, title: { text: 'other human proteins carrying the peptide core (count)', font: { size: 11, color: C.muted } } }),
+      yaxis: axis({ title: { text: 'peptides', font: { size: 11, color: C.muted } }, fixedrange: true }),
+      annotations: [{ x: 0.99, y: 0.98, xref: 'paper', yref: 'paper', xanchor: 'right', yanchor: 'top', showarrow: false, text: zero.toLocaleString('en-US') + ' of ' + tot.toLocaleString('en-US') + ' peptides (' + (100 * zero / Math.max(1, tot)).toFixed(1) + '%) have no other carrier', font: { family: 'IBM Plex Mono, monospace', size: 9, color: C.tealInk } }]
+    }));
+    var sub = $('#uniqSub');
+    if (sub) sub.textContent = 'how many other human proteins carry each peptide core (central 9-mer) - ' + tot.toLocaleString('en-US') + ' peptides vs 20,429 reviewed human proteins';
+  }
+
+  // ---- conclusion extras
+  function initQuiz() {
+    var box = $('#quizBox'); if (!box) return;
+    var v = D.epi.validation || {};
+    var perm = num(v.auroc_label_permutation);
+    var pcs = (D.pcov && D.pcov.sets && D.pcov.sets.top20_all) ? D.pcov.sets.top20_all.cov : null;
+    var QUIZ = [
+      { q: 'Which gene has the cleanest therapeutic window (top TWS) in PanNET?', opts: ['CDH17', 'SSTR2', 'DLL3', 'GPC2'], a: 0, why: 'CDH17 tops the PanNET ranking by TWS; only 5 of the 28 genes sit in the clean tier.' },
+      { q: 'What does the 85% ectodomain identity line decide?', opts: ['Whether one binder can serve both mouse and human', 'Whether a gene is expressed in tumours', 'Whether a peptide binds HLA', 'Whether a gene is a NET marker'], a: 0, why: 'At or above 85% the same scFv is expected to recognise both orthologs; below it a mouse surrogate is needed.' },
+      { q: 'Which population has the lowest predicted coverage from the top 20 peptides?', opts: ['Black', 'Europe', 'Asian', 'Hispanic'], a: 0, why: 'Black populations have the lowest coverage' + (pcs ? ' (' + pcs.Black + '%)' : '') + ', because the 12-allele panel is weighted toward common European alleles; Europe is the highest' + (pcs ? ' (' + pcs.Europe + '%)' : '') + '.' },
+      { q: 'Why is a transmembrane helix a poor CAR-NK target?', opts: ['The membrane hides it from the scFv', 'It is never expressed', 'It is too small to bind', 'It has no codons'], a: 0, why: 'A scFv reaches only the ectodomain; residues inside the lipid bilayer are invisible to it, though they can still be presented as peptides on MHC class I.' },
+      { q: 'What happened when the model was trained on shuffled labels?', opts: ['AUROC fell to about chance', 'AUROC stayed near 0.70', 'AUROC rose above 0.70', 'Training failed'], a: 0, why: 'On shuffled labels the same head falls to AUROC ' + (perm !== null ? fmt(perm, 3) : 'about 0.5') + ', confirming the real signal is sequence-driven.' }
+    ];
+    function render() {
+      box.innerHTML = QUIZ.map(function (q, qi) {
+        return '<div class="quiz-q" data-q="' + qi + '"><p class="quiz-text"><b>Q' + (qi + 1) + '.</b> ' + esc(q.q) + '</p><div class="quiz-opts">' +
+          q.opts.map(function (o, oi) { return '<button type="button" class="quiz-opt" data-q="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>'; }).join('') +
+          '</div><p class="quiz-why" hidden>' + esc(q.why) + '</p></div>';
+      }).join('');
+      $$('#quizBox .quiz-opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var q = b.dataset.q;
+          $$('#quizBox .quiz-opt[data-q="' + q + '"]').forEach(function (x) { x.classList.remove('is-sel', 'is-correct', 'is-wrong'); x.disabled = false; });
+          b.classList.add('is-sel');
+          var why = $('#quizBox .quiz-q[data-q="' + q + '"] .quiz-why'); if (why) why.hidden = true;
+          var sc = $('#quizScore'); if (sc) sc.textContent = '';
+        });
+      });
+    }
+    render();
+    var btn = $('#quizCheck');
+    if (btn) btn.addEventListener('click', function () {
+      var score = 0, answered = 0;
+      QUIZ.forEach(function (q, qi) {
+        var opts = $$('#quizBox .quiz-opt[data-q="' + qi + '"]');
+        var picked = opts.filter(function (x) { return x.classList.contains('is-sel'); })[0];
+        var why = $('#quizBox .quiz-q[data-q="' + qi + '"] .quiz-why'); if (why) why.hidden = false;
+        opts.forEach(function (x, oi) {
+          x.disabled = true;
+          x.classList.remove('is-sel');
+          if (oi === q.a) x.classList.add('is-correct');
+          if (picked && oi === Number(picked.dataset.o) && oi !== q.a) x.classList.add('is-wrong');
+        });
+        if (picked) { answered++; if (Number(picked.dataset.o) === q.a) score++; }
+      });
+      var sc = $('#quizScore'); if (sc) sc.textContent = score + ' / ' + QUIZ.length + ' correct' + (answered < QUIZ.length ? ' (' + (QUIZ.length - answered) + ' unanswered)' : '');
+    });
+  }
+
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function dlCsv(name, header, rows) {
+    var csv = [header.map(csvCell).join(',')].concat(rows.map(function (r) { return r.map(csvCell).join(','); })).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+  }
+  function exportGenesCsv() {
+    var rows = D.sur.genes.map(function (x) {
+      var t = x.tumor || {};
+      return [x.symbol, x.role, x.uniprot_human, x.has_ectodomain ? 1 : 0, x.ectodomain_len, (x.tws.PanNET || {}).score, (x.tws.PanNET || {}).risk_flag, (x.tws.siNET || {}).score, (x.tws.rNET || {}).score, (x.tws['GSE118014'] || {}).score,
+        (t.PanNET || {}).median, (t.PanNET || {}).pct_positive, (t.PanNET_Primary || {}).median, (t.PanNET_Metastasis || {}).median, (x.gtex || {}).max_tier1, ((D.hpa || {})[x.symbol] || {}).protein_tissue_specificity];
+    });
+    dlCsv('net_immunoatlas_genes.csv', ['symbol', 'role', 'uniprot_human', 'has_ectodomain', 'ectodomain_len', 'tws_PanNET', 'risk_PanNET', 'tws_siNET', 'tws_rNET', 'tws_GSE118014', 'median_PanNET', 'pct_positive_PanNET', 'median_primary', 'median_metastasis', 'gtex_max_tier1', 'hpa_protein_specificity'], rows);
+  }
+  function initExports() {
+    var g = $('#dlGenes');
+    if (g) g.addEventListener('click', exportGenesCsv);
+    var rc = $('#btnRankCsv');
+    if (rc) rc.addEventListener('click', exportGenesCsv);
+    var p = $('#dlPeptides');
+    if (p) p.addEventListener('click', function () {
+      var rows = [];
+      ['peptides', 'sstr2_peptides'].forEach(function (k) {
+        var arr = (D.epi[k] || []).slice().sort(function (a, b) { return b.epirank - a.epirank; });
+        arr.slice(0, k === 'peptides' ? 150 : 80).forEach(function (r) {
+          var u = D.uniq && D.uniq.map ? D.uniq.map[r.peptide] : null;
+          var io = D.tbl && D.tbl.iedb_overlap_payload ? D.tbl.iedb_overlap_payload[r.peptide] : null;
+          rows.push([k === 'peptides' ? 'payload' : 'sstr2', r.gene, r.start, r.end, r.peptide, r.length, r.domain, r.best_allele, r.best_affinity_nm, r.p_tcr, r.epirank, r.hla_promiscuity_fraction, r.mouse_identity_pct, u ? u[0] : '', io ? io[0] : '', io ? io[1] : '']);
+        });
+      });
+      dlCsv('net_immunoatlas_peptides.csv', ['set', 'gene', 'start', 'end', 'peptide', 'length', 'domain', 'best_allele', 'best_affinity_nm', 'p_tcr', 'epirank', 'hla_promiscuity_fraction', 'mouse_identity_pct', 'proteome_other_proteins', 'iedb_pos', 'iedb_neg'], rows);
+    });
+    var s = $('#dlSankey');
+    if (s) s.addEventListener('click', function () {
+      var rows = [];
+      var car = D.bri.genes.filter(function (x) { return x.role === 'CAR_Target'; });
+      var exp = car.filter(function (x) { return x.expressed_in_human_pannet && x.expressed_in_rip1tag2_tumor; });
+      rows.push(['verdict', 'CAR-NK targets', car.length]);
+      rows.push(['verdict', 'Reference genes', D.bri.genes.length - car.length]);
+      rows.push(['verdict', 'Expressed in both species', exp.length]);
+      rows.push(['verdict', 'Not in human PanNET', car.length - exp.length]);
+      rows.push(['verdict', 'Cross-reactive', exp.filter(function (x) { return x.verdict === 'Cross-Reactive scFv Candidate'; }).length]);
+      rows.push(['verdict', 'Mouse surrogate', exp.filter(function (x) { return x.verdict === 'Requires Murine Surrogate scFv'; }).length]);
+      rows.push(['verdict', 'Xenograft only', car.filter(function (x) { return String(x.verdict).indexOf('NSG') === 0; }).length]);
+      var tiers = { CLEAN_VITAL_WINDOW: 0, MODERATE_CAUTION: 0, HIGH_OFF_TUMOR_RISK: 0 };
+      D.sur.genes.forEach(function (x) { var f = (x.tws.PanNET || {}).risk_flag || x.risk_flag; if (tiers[f] !== undefined) tiers[f]++; });
+      rows.push(['safety', 'CLEAN_VITAL_WINDOW', tiers.CLEAN_VITAL_WINDOW]); rows.push(['safety', 'MODERATE_CAUTION', tiers.MODERATE_CAUTION]); rows.push(['safety', 'HIGH_OFF_TUMOR_RISK', tiers.HIGH_OFF_TUMOR_RISK]);
+      if (D.tbl && D.tbl.length_by_gene) Object.keys(D.tbl.length_by_gene).forEach(function (gene) { ['8', '9', '10', '11'].forEach(function (l) { rows.push(['library', gene + ' ' + l + '-mers', D.tbl.length_by_gene[gene][l] || 0]); }); });
+      if (D.pcov && D.pcov.sets) Object.keys(D.pcov.sets).forEach(function (k) { (D.pcov.meta.populations || []).forEach(function (pop) { rows.push(['population_coverage_' + k, pop, D.pcov.sets[k].cov[pop]]); }); });
+      dlCsv('net_immunoatlas_sankey_tables.csv', ['diagram', 'bucket', 'value'], rows);
+    });
+    var pr = $('#btnPrint');
+    if (pr) pr.addEventListener('click', function () { window.print(); });
+  }
+
   // ------------------------------------------------------------------ chrome
   function bindChrome() {
     // info toggles
@@ -1561,7 +2092,11 @@
       document.body.insertAdjacentHTML('beforeend', '<div style="padding:40px;font-family:monospace">Data bundle or Plotly failed to load. Serve this folder over http and reload.</div>');
       return;
     }
-    D = { sur: raw.surfaceome_safety, bri: raw.riptag2_bridge, epi: raw.sstr2_epirank, rob: raw.analysis_robustness || null };
+    D = {
+      sur: raw.surfaceome_safety, bri: raw.riptag2_bridge, epi: raw.sstr2_epirank, rob: raw.analysis_robustness || null,
+      nk: raw.nk_synapse || null, tbl: raw.enrich_tables || null, stx: raw.structure_extra || null,
+      hpa: raw.hpa_protein || null, pcov: raw.population_coverage || null, uniq: raw.proteome_uniqueness || null
+    };
     R = {};
     (D.epi.topology.residues || []).forEach(function (r) { R[r.pos] = r; });
     buildPrecomputed();
@@ -1569,10 +2104,13 @@
     buildHero();
     buildIntro();
     buildSafety();
+    buildNK();
     buildBridge();
     buildVaccine();
     buildModel();
     buildMethods();
+    initQuiz();
+    initExports();
     var ac = $('#answerConclusion');
     if (ac) ac.innerHTML = 'Three computational answers: <b>CDH17</b> opens the cleanest window (5 of 28 genes stay clean); <b>7 of 16</b> CAR-NK targets can share a human and mouse binder, with SSTR2 loops ECL1 and ECL2 100% identical; <b>KANPPAVTF</b> (CDH17) and <b>GRSSCTINW</b> (SSTR2 ECL2) top the peptide ranking. Every one of these is a prediction to test at the bench, not a finding from it.';
     window.__atlas = {

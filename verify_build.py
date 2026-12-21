@@ -122,6 +122,50 @@ def gate_json_integrity(g: Gates):
     g.check("fold: 369 C-alpha positions", len(fold.get("positions", [])) == 369, f"n={len(fold.get('positions', []))}")
     g.check("fold: 369 pLDDT values", len(fold.get("plddt", [])) == 369)
 
+    # ---- v4 enrichment artifacts
+    nk = json.loads((DATA / "nk_synapse.json").read_text(encoding="utf-8"))
+    g.check("nk: 212 GSE98894 samples scored", len(nk.get("samples", [])) == 212, f"n={len(nk.get('samples', []))}")
+    g.check("nk: 16 CAR targets in the matrix", len(nk.get("car_genes", [])) == 16 and len(nk.get("coexpr", [])) == 16 and len(nk.get("coexpr", [[]])[0]) == 16)
+    med = (nk.get("fitness_by_cohort", {}).get("ALL") or {}).get("median")
+    g.check("nk: median NK balance is negative (brakes dominate)", med is not None and med < 0, f"median={med}")
+    g.check("nk: zero NaN/Infinity", not has_bad_number(nk))
+
+    tbl = json.loads((DATA / "enrich_tables.json").read_text(encoding="utf-8"))
+    lt = tbl.get("length_totals", {})
+    g.check("library: length totals sum to 16,134", sum(lt.values()) == 16134, f"sum={sum(lt.values())}")
+    g.check("library: 7 antigens in length_by_gene", len(tbl.get("length_by_gene", {})) == 7, f"n={len(tbl.get('length_by_gene', {}))}")
+    g.check("library: per-allele binder rows = 12", len(tbl.get("allele_binders_sstr2", [])) == 12 and len(tbl.get("allele_binders_payload", [])) == 12)
+    g.check("library: IEDB overlap summary present", (tbl.get("iedb_summary", {}).get("n_library") == 16129), str(tbl.get("iedb_summary"))[:120])
+
+    stx = json.loads((DATA / "structure_extra.json").read_text(encoding="utf-8"))
+    g.check("structure: 369 RSA values", len(stx.get("rsa", [])) == 369, f"n={len(stx.get('rsa', []))}")
+    g.check("structure: experimental 7XNA overlay points", 200 <= len(stx.get("exp", [])) <= 293, f"n={len(stx.get('exp', []))}")
+    pdbm = stx.get("pdb", {})
+    g.check("structure: 7XNA Kabsch RMSD under 5 A over 293 residues", pdbm.get("n_matched") == 293 and float(pdbm.get("rmsd_angstrom", 99)) < 5.0, str(pdbm)[:140])
+    g.check("structure: zero NaN/Infinity", not has_bad_number(stx))
+
+    hpa = json.loads((DATA / "hpa_protein.json").read_text(encoding="utf-8"))
+    g.check("hpa: 28 genes with protein specificity", len(hpa) == 28 and all(v.get("protein_tissue_specificity") for v in hpa.values()), f"n={len(hpa)}")
+
+    pc = json.loads((DATA / "population_coverage.json").read_text(encoding="utf-8"))
+    top20 = pc.get("top20", [])
+    g.check("popcov: 20 top peptides scored", len(top20) == 20, f"n={len(top20)}")
+    wc = ((pc.get("sets", {}).get("top20_all") or {}).get("cov") or {})
+    g.check("popcov: coverage values in 0..100 and World plausible", all(0 <= float(v) <= 100 for v in wc.values()) and 50 <= float(wc.get("World", 0)) <= 100, str(wc))
+    g.check("popcov: per-peptide rows carry 5 populations", all(len(r.get("cov", {})) == 5 for r in top20))
+    g.check("popcov: zero NaN/Infinity", not has_bad_number(pc))
+
+    un = json.loads((DATA / "proteome_uniqueness.json").read_text(encoding="utf-8"))
+    um = un.get("map", {})
+    g.check("proteome: 1,802 library peptides scanned", len(um) == 1802 and un.get("meta", {}).get("n_peptides") == 1802, f"n={len(um)}")
+    n_zero = sum(1 for v in um.values() if v[0] == 0)
+    g.check("proteome: majority of peptides have no other carrier", n_zero >= 1500, f"zero={n_zero}")
+    g.check("proteome: zero NaN/Infinity", not has_bad_number(un))
+
+    bundle = (DATA / "bundle.js").read_text(encoding="utf-8")
+    for key in ("nk_synapse", "enrich_tables", "structure_extra", "hpa_protein", "population_coverage", "proteome_uniqueness"):
+        g.check(f"bundle: carries {key}", f'"{key}"' in bundle)
+
 
 def gate_blind_cv(g: Gates):
     # tokens are assembled at runtime so this gate file never contains them itself
@@ -162,8 +206,8 @@ def gate_js_syntax(g: Gates):
     except FileNotFoundError:
         g.check("js: node available", False, "node not found on PATH")
     try:
-        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py")], capture_output=True, text=True, timeout=60)
-        g.check("py: modal_pipeline.py + modal_serve.py compile", r2.returncode == 0, (r2.stderr or "").strip()[:300])
+        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py"), str(ROOT / "modal_enrich.py")], capture_output=True, text=True, timeout=60)
+        g.check("py: modal_pipeline.py + modal_serve.py + modal_enrich.py compile", r2.returncode == 0, (r2.stderr or "").strip()[:300])
     except Exception as e:  # noqa: BLE001
         g.check("py: compile", False, str(e))
 
@@ -186,6 +230,14 @@ def gate_html_assets(g: Gates):
             len(credits) == 3 and all(c.get("license") and c.get("source") and c.get("license_url") for c in credits),
             f"n={len(credits)}")
     g.check("html: conceptual-study disclaimer present", "not a wet-lab trial" in html.lower())
+    # v4 sections and interactive components
+    for sid in ("ch-nk", "cardPlayground", "cardMetastasis", "cardHpa", "cardVerdict", "cardPopCov", "cardUniq", "cardSankeySafety", "cardSankeyLibrary", "cardQuiz"):
+        g.check(f"html: section or card {sid} present", f'id="{sid}"' in html)
+    for pid in ("plotNKPanel", "plotNKBalance", "plotNKCoexpr", "plotNKFit", "plotVerdictSankey", "plotPopCov", "plotUniq", "plotSankeySafety", "plotSankeyLibrary", "plotPlayground", "plotMetastasis"):
+        g.check(f"html: chart mount {pid} present", f'id="{pid}"' in html)
+    g.check("html: eight-step path (steps 0..7)", all(f'data-step="{k}"' in html for k in range(8)))
+    for bid in ("btnRankCsv", "dlGenes", "dlPeptides", "dlSankey", "btnPrint", "quizCheck", "nkMatrixMode"):
+        g.check(f"html: control {bid} present", f'id="{bid}"' in html)
     g.check("html: blind-safe author pill", ("A. Z. Abdelaal, MBBCh, PGD" in html) and ("github.com/DrGM87" in html))
 
 
