@@ -15,7 +15,7 @@
   var TIER_LABEL = { CLEAN_VITAL_WINDOW: 'Clean vital window', MODERATE_CAUTION: 'Moderate caution', HIGH_OFF_TUMOR_RISK: 'High off-tumour risk', UNKNOWN: 'Not scored' };
   var TIER_SHORT = { CLEAN_VITAL_WINDOW: 'Clean window', MODERATE_CAUTION: 'Moderate caution', HIGH_OFF_TUMOR_RISK: 'High off-tumour risk', UNKNOWN: 'Not scored' };
   var TIER_BADGE = { CLEAN_VITAL_WINDOW: 'badge-clean', MODERATE_CAUTION: 'badge-caution', HIGH_OFF_TUMOR_RISK: 'badge-risk', UNKNOWN: 'badge-tmintra' };
-  var ROLE_LABEL = { CAR_Target: 'CAR target', NK_Ligand: 'NK ligand', NK_Checkpoint: 'NK checkpoint', TIME_Suppressor: 'TIME suppressor', Cytokine_Armoring: 'Cytokine armoring', NET_Marker: 'NET marker' };
+  var ROLE_LABEL = { CAR_Target: 'CAR-NK target', NK_Ligand: 'NK-cell ligand', NK_Checkpoint: 'NK checkpoint', TIME_Suppressor: 'TIME suppressor', Cytokine_Armoring: 'Cytokine armoring', NET_Marker: 'NET marker' };
   var ROLE_COLOR = { CAR_Target: C.blue, NK_Ligand: C.teal, NK_Checkpoint: C.violet, TIME_Suppressor: C.red, Cytokine_Armoring: C.amber, NET_Marker: C.slate };
   var TISSUE_SHORT = {
     Heart_Left_Ventricle: 'Heart LV', Heart_Atrial_Appendage: 'Heart AA', Lung: 'Lung', Liver: 'Liver',
@@ -106,11 +106,13 @@
     { key: 'gep-net', term: 'GEP-NET', text: 'Gastro-enteropancreatic neuroendocrine tumour. A cancer of hormone-making neuroendocrine cells in the pancreas, small intestine, rectum or stomach. Usually slow-growing, sometimes spread to the liver.' },
     { key: 'pannet', term: 'PanNET', text: 'Pancreatic neuroendocrine tumour, the pancreatic subtype of GEP-NET. 113 samples in GSE98894 plus 33 in GSE118014 are used here.' },
     { key: 'sstr2', term: 'SSTR2', text: 'Somatostatin receptor type 2. A seven-transmembrane receptor on neuroendocrine cells, already the target of somatostatin analogues and DOTATATE imaging, and the vaccine target of step 03.' },
-    { key: 'surface-antigen', term: 'Surface protein (antigen)', text: 'A protein exposed on the outside of the cell membrane, where an antibody, CAR or immune receptor can reach it. Only a minority of proteins are reachable.' },
+    { key: 'surface-antigen', term: 'Surface protein (antigen)', text: 'A protein exposed on the outside of the cell membrane, where an antibody, a CAR-NK receptor or another immune receptor can reach it. Only a minority of proteins are reachable.' },
     { key: 'car-nk', term: 'CAR-NK cell', text: 'A natural killer cell engineered to carry a chimeric antigen receptor: an extracellular recognition domain (usually an scFv) fused to signalling domains. It kills any cell that displays its target.' },
-    { key: 'scfv', term: 'scFv', text: 'Single-chain variable fragment: the antigen-binding tip of an antibody. It recognises a small surface patch, roughly 5 to 15 amino acids.' },
-    { key: 'on-target', term: 'On-target, off-tumour toxicity', text: 'Damage to healthy tissue caused by a therapy hitting its intended target where that target is also present. The central safety risk for CAR cells.' },
-    { key: 'ectodomain', term: 'Ectodomain', text: 'The part of a membrane protein outside the cell. Antibodies and CARs can only touch the ectodomain.' },
+    { key: 'nk-cell', term: 'NK cell (natural killer cell)', text: 'An innate lymphocyte that kills infected and tumour cells without prior sensitisation. CAR-NK therapy gives it a chimeric antigen receptor against a chosen surface protein; its own receptors (NKG2D, DNAM-1) also read stress ligands such as MICA, MICB, ULBP1, PVR and NECTIN2.' },
+    { key: 'armoring', term: 'IL-15 armoring', text: 'Engineering NK cells to carry IL-15, which keeps them alive and active after infusion. IL15 is one of the 28 panel genes because a CAR-NK product can be armed with it.' },
+    { key: 'scfv', term: 'scFv', text: 'Single-chain variable fragment: the antigen-binding tip of an antibody, used as the targeting sensor of a CAR-NK cell or a bispecific. It recognises a small surface patch, roughly 5 to 15 amino acids.' },
+    { key: 'on-target', term: 'On-target, off-tumour toxicity', text: 'Damage to healthy tissue caused by a therapy hitting its intended target where that target is also present. The central safety risk for CAR-NK cells.' },
+    { key: 'ectodomain', term: 'Ectodomain', text: 'The part of a membrane protein outside the cell. Antibodies and CAR-NK receptors can only touch the ectodomain.' },
     { key: 'ecl', term: 'ECL (extracellular loop)', text: 'Loops connecting transmembrane helices facing the outside. In SSTR2, ECL1 (residues 104 to 118) and ECL2 (182 to 207) are 100% identical between human and mouse.' },
     { key: 'tm', term: 'Transmembrane helix', text: 'About 20 hydrophobic amino acids that cross the cell membrane. SSTR2 has seven; the membrane interior is invisible to antibodies.' },
     { key: 'juxtamembrane', term: 'Juxtamembrane region', text: 'The five amino acids on either side of a membrane boundary. Peptides here can still be presented.' },
@@ -126,7 +128,7 @@
     { key: 'mhc-class-i', term: 'MHC class I', text: 'The molecule that shows 8 to 11 amino acid peptides derived from proteins inside the cell to CD8 T cells. A peptide must bind MHC class I, survive processing and reach the surface.' },
     { key: 'peptide', term: 'Peptide (epitope)', text: 'The short amino acid sequence actually shown to a T cell. This atlas tests every 8, 9, 10 and 11 residue window from seven NET antigens.' },
     { key: 'tcr', term: 'TCR (T-cell receptor)', text: 'The receptor on a T cell that recognises a peptide sitting in an HLA molecule. It reads the central residues P4 to P(L-1) while the ends are anchored in the groove.' },
-    { key: 'epitope', term: 'Epitope', text: 'The exact part of an antigen recognised by a T cell or antibody. For CD8 T cells it is the presented peptide; for a CAR it is the surface patch bound by the scFv.' },
+    { key: 'epitope', term: 'Epitope', text: 'The exact part of an antigen recognised by a T cell or antibody. For CD8 T cells it is the presented peptide; for a CAR-NK cell it is the surface patch bound by the scFv.' },
     { key: 'ic50', term: 'IC50 (binding affinity, nM)', text: 'The peptide concentration giving half-maximal binding to an HLA molecule. Lower is tighter: under 50 nM strong, 50 to 500 nM weak or moderate, above 500 nM unlikely to be presented.' },
     { key: 'processing', term: 'Processing score', text: 'MHCflurry prediction of how well the peptide survives proteasomal cleavage and transport into the cell. A peptide that binds but is never processed does not reach the surface.' },
     { key: 'presentation', term: 'Presentation percentile', text: 'How the combined binding and processing score ranks against a reference peptide set. Lower is better: top 0.5% is elite, and 2% is the cap used in the presentation term.' },
@@ -173,7 +175,7 @@
     if (g.verdict === 'Cross-Reactive scFv Candidate') s += 'The mouse gene is also expressed in RIP1-Tag2 tumours, so one binder should recognise both species.';
     else if (g.verdict === 'Requires Murine Surrogate scFv') s += 'The mouse gene is expressed in RIP1-Tag2 tumours, but the outside differs enough that a mouse-specific binder is needed.';
     else if (g.verdict === 'NSG Human Xenograft Only (Absent/Divergent in RIP1-Tag2)') s += 'Mouse RIP1-Tag2 tumours read little or none of it, so testing is limited to human tumours grown in immune-deficient mice.';
-    else s += 'It is a reference gene, not a CAR target.';
+    else s += 'It is a reference gene, not a CAR-NK target.';
     s += ' In RIP1-Tag2 the insulinoma median is ' + fmt((g.stage_median || {})['Insulinoma Tumor'], 2) + ', against ' + fmt((g.stage_median || {})['Normal Islet'], 2) + ' in normal islets.';
     return s;
   }
@@ -355,7 +357,7 @@
     var nCohort = sur.meta.cohort_n.GEP_NET_ALL_GSE98894;
     var nRep = sur.meta.cohort_n.GSE118014_PanNET;
     var stats = [
-      { v: nGenes, l: 'candidate genes', d: '16 CAR targets, 5 NK ligands, 7 reference genes across the surfaceome' },
+      { v: nGenes, l: 'candidate genes', d: '16 CAR-NK targets, 5 NK-cell ligands, 2 NK checkpoints, 5 other genes' },
       { v: nCohort, l: 'human NET transcriptomes', d: 'PanNET 113, siNET 81, rNET 18, plus 33 replication tumours' },
       { v: fmtInt(epi.meta.n_peptides_total), l: 'peptides scored', d: '7 NET antigens, 4 lengths, 12 HLA supertypes' },
       { v: fmt(epi.validation.auroc, 3), l: 'model AUROC', d: 'out-of-fold, GroupKFold by central 5-mer' }
@@ -764,7 +766,7 @@
       var rs = car.filter(function (g) { return g.verdict === 'Requires Murine Surrogate scFv'; }).length;
       var xg = car.filter(function (g) { return String(g.verdict).indexOf('NSG') === 0; }).length;
       var sstr2 = bridgeBySymbol('SSTR2');
-      ans.innerHTML = '<b>' + cr + ' of ' + car.length + '</b> CAR targets can use one cross-reactive binder (at least 85% identity and switched on in RIP1-Tag2). <b>' + rs + '</b> need a mouse surrogate and <b>' + xg + '</b> are xenograft-only. SSTR2 is the exception: its whole ectodomain is ' + fmt(sstr2.ectodomain_identity_pct, 1) + '% identical, but the loops ECL1 and ECL2 are 100%.';
+      ans.innerHTML = '<b>' + cr + ' of ' + car.length + '</b> CAR-NK targets can use one cross-reactive binder (at least 85% identity and switched on in RIP1-Tag2). <b>' + rs + '</b> need a mouse surrogate and <b>' + xg + '</b> are xenograft-only. SSTR2 is the exception: its whole ectodomain is ' + fmt(sstr2.ectodomain_identity_pct, 1) + '% identical, but the loops ECL1 and ECL2 are 100%.';
     }
   }
 
@@ -1572,7 +1574,7 @@
     buildModel();
     buildMethods();
     var ac = $('#answerConclusion');
-    if (ac) ac.innerHTML = 'Three computational answers: <b>CDH17</b> opens the cleanest window (5 of 28 genes stay clean); <b>7 of 16</b> CAR targets can share a human and mouse binder, with SSTR2 loops ECL1 and ECL2 100% identical; <b>KANPPAVTF</b> (CDH17) and <b>GRSSCTINW</b> (SSTR2 ECL2) top the peptide ranking. Every one of these is a prediction to test at the bench, not a finding from it.';
+    if (ac) ac.innerHTML = 'Three computational answers: <b>CDH17</b> opens the cleanest window (5 of 28 genes stay clean); <b>7 of 16</b> CAR-NK targets can share a human and mouse binder, with SSTR2 loops ECL1 and ECL2 100% identical; <b>KANPPAVTF</b> (CDH17) and <b>GRSSCTINW</b> (SSTR2 ECL2) top the peptide ranking. Every one of these is a prediction to test at the bench, not a finding from it.';
     window.__atlas = {
       openGeneDrawer: openGeneDrawer, openBridgeDrawer: openBridgeDrawer,
       openPeptideDrawer: openPeptideDrawer, openResidueDrawer: openResidueDrawer,

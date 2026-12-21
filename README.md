@@ -10,7 +10,7 @@ Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 
 > **Conceptual AI work, not a wet-lab trial.** Every number, ranking and structure in this atlas is a theoretical prediction computed from public data. Nothing has been tested at the bench, and predictions may be wrong. Not medical advice; no patient data were used.
 
-A login-free, zero-database **visual atlas** built on public human and murine neuroendocrine tumour data. The interface is one linear path of seven numbered chapters. Each chapter is one question, answered by interactive charts, a 3D scene and a one-line verdict:
+A login-free, zero-database **visual atlas** built on public human and murine neuroendocrine tumour data. It is written for **CAR-NK** and peptide-vaccine research: the 28-gene panel contains 16 CAR targets, 5 NK-cell ligands (MICA, MICB, ULBP1, PVR, NECTIN2), 2 NK checkpoints (HLA-E, CD47), the IL-15 armoring handle and TGFB1, and the T-cell arm is peptide vaccination, not CAR-T. The interface is one linear path of seven numbered chapters. Each chapter is one question, answered by interactive charts, a 3D scene and a one-line verdict:
 
 - **00 Introduction** - why the atlas exists, credited histology figures, and an overview Sankey diagram of the whole study.
 - **01 Safety** - which surface antigens open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.

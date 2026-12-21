@@ -87,9 +87,9 @@
 
     <div class="grid cols-2-1">
       <div class="card prose-card reveal">
-        <p><b>CAR-NK cells and T-cell engagers need a surface protein.</b> They kill any cell that displays their target. The target must therefore be common on tumour cells and scarce on the nine vital organs a patient cannot spare: heart, lung, liver, kidney, brain, blood and aorta. Step 01 scores 28 candidate genes against <button class="term" data-term="gtex">GTEx</button> normal-tissue data and three human NET cohorts.</p>
+        <p><b>CAR-NK cells need a surface protein.</b> An engineered <button class="term" data-term="nk-cell">natural killer cell</button> kills any cell that displays the target its CAR was built against. The target must therefore be common on tumour cells and scarce on the nine vital organs a patient cannot spare: heart, lung, liver, kidney, brain, blood and aorta. The 28-gene panel is built for CAR-NK work: 16 CAR targets, 5 NK-cell ligands (MICA, MICB, ULBP1, PVR, NECTIN2), 2 NK checkpoints (HLA-E, CD47), the <button class="term" data-term="armoring">IL-15 armoring</button> handle and TGFB1. Step 01 scores all of them against <button class="term" data-term="gtex">GTEx</button> normal-tissue data and three human NET cohorts.</p>
         <p><b>Cancer vaccines need a peptide.</b> Any protein inside the cell is cut into short peptides and displayed on <button class="term" data-term="hla">HLA</button> class I molecules. A vaccine works only if the peptide is actually presented, looks foreign to T cells, and binds the HLA types a patient carries. Step 03 scores every 8 to 11-residue window of seven NET antigens.</p>
-        <p><b>Between the two sits the mouse.</b> Most CAR and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 02 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
+        <p><b>Between the two sits the mouse.</b> Most CAR-NK and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 02 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
         <div class="qlinks">
           <a class="qlink" href="#ch-safety"><span class="q-num">01</span><span class="q-body"><b>Safety</b><span>Which surface target leaves healthy organs alone?</span></span></a>
           <a class="qlink" href="#ch-mouse"><span class="q-num">02</span><span class="q-body"><b>Mouse</b><span>Will one binder work in human and mouse?</span></span></a>
@@ -598,7 +598,7 @@
         <h3>What could make this wrong</h3>
         <ul class="limits">
           <li><b>RNA is not protein.</b> Expression is transcript-level; surface protein density can differ from RNA.</li>
-          <li><b>Bulk tissue hides cells.</b> A vital-organ median can mask a small cell population that a CAR would still hit.</li>
+          <li><b>Bulk tissue hides cells.</b> A vital-organ median can mask a small cell population that a CAR-NK cell would still hit.</li>
           <li><b>Predictions are not assays.</b> MHCflurry and ESM-2 are trained on public data; every peptide here still needs HLA-binding and T-cell testing.</li>
           <li><b>Mouse array gaps.</b> NKG2D ligands are not on GPL6246 and were left blank, not imputed.</li>
           <li><b>Choices were made.</b> The 45 / 35 / 20 weights and the 85% identity rule are design decisions; the charts on the left show how much they move the answer.</li>
@@ -634,7 +634,7 @@
       </article>
       <article class="card concl-card">
         <span class="concl-n">02 &middot; Mouse</span>
-        <h3>7 of 16 CAR targets can share one binder</h3>
+        <h3>7 of 16 CAR-NK targets can share one binder</h3>
         <p>Seven targets pass both tests: at least 85% ectodomain identity and switched on in RIP1-Tag2 insulinomas. SSTR2 is the instructive exception: its whole ectodomain is 84.0% identical, but the loops ECL1 and ECL2 are <b>100%</b> identical, so a loop-directed scFv is the route to a cross-species reagent.</p>
         <a class="qlink-inline" href="#ch-mouse">Open the bridge charts &rarr;</a>
       </article>
