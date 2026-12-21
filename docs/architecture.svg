@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 704" width="1200" height="704" role="img" aria-label="NET-ImmunoAtlas data flow diagram">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8F95A3"/></marker></defs>
+<rect x="0.5" y="0.5" width="1199" height="703" rx="16" fill="#F5F4EF" stroke="#E3DFD2"/>
+<text x="40" y="50" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#14161A">NET-ImmunoAtlas &#183; data flow</text>
+<text x="40" y="72" font-family="Consolas, Menlo, monospace" font-size="11" fill="#6C7280">public data &#8594; Modal jobs &#8594; static JSON artifacts &#8594; one linear page &#183; every number is recomputable</text>
+<rect x="40" y="102" width="7" height="7" rx="1.5" fill="#2E5BFF"/>
+<text x="54" y="112" font-family="Consolas, Menlo, monospace" font-size="10.6" letter-spacing="1.4" fill="#3B4150">1 &#183; PUBLIC DATA</text>
+<rect x="40" y="124" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="54" y="145" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">GSE98894</text>
+<text x="54" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">212 GEP-NET tumours: PanNET 113, siNET 81, rNET 18</text>
+<rect x="328" y="124" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="342" y="145" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">GSE118014</text>
+<text x="342" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">33 PanNET, log2 TPM &#183; replication rho 0.73</text>
+<rect x="616" y="124" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="630" y="145" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">GTEx v10</text>
+<text x="630" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">68 normal tissues, median TPM</text>
+<rect x="904" y="124" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="918" y="145" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">GSE73514 + GSE73339</text>
+<text x="918" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">22 RIP1-Tag2 stages + 29 human primary/met</text>
+<rect x="40" y="198" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="54" y="219" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">UniProtKB</text>
+<text x="54" y="234" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">56 human + mouse records &#183; 28 ortholog pairs</text>
+<rect x="328" y="198" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="342" y="219" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">NIH IEDB</text>
+<text x="342" y="234" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">126,289 human class-I T-cell assays</text>
+<rect x="616" y="198" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="630" y="219" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">AlphaFold DB</text>
+<text x="630" y="234" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">SSTR2 AF-P30874-F1, 369 C-alpha atoms</text>
+<rect x="904" y="198" width="272" height="64" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="918" y="219" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">HPA &#183; AFND &#183; Swiss-Prot</text>
+<text x="918" y="234" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">protein evidence &#183; HLA freq &#183; 20,429 proteins</text>
+<rect x="40" y="282" width="7" height="7" rx="1.5" fill="#2E5BFF"/>
+<text x="54" y="292" font-family="Consolas, Menlo, monospace" font-size="10.6" letter-spacing="1.4" fill="#3B4150">2 &#183; MODAL JOBS &#183; scale to zero, one command each</text>
+<rect x="40" y="304" width="272" height="82" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="40" y="314" width="4" height="62" rx="2" fill="#2E5BFF"/>
+<text x="54" y="325" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">modal_pipeline.py &#183; A</text>
+<text x="54" y="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">expression, TWS, RIP1-Tag2 bridge,</text>
+<text x="54" y="355" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">ectodomain identity and verdict rules</text>
+<rect x="328" y="304" width="272" height="82" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="328" y="314" width="4" height="62" rx="2" fill="#2E5BFF"/>
+<text x="342" y="325" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">modal_pipeline.py &#183; B</text>
+<text x="342" y="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">ESM-2 650M head, GroupKFold, 5-fold</text>
+<text x="342" y="355" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">OOF, bootstrap CI, shuffled-label control</text>
+<rect x="616" y="304" width="272" height="82" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="616" y="314" width="4" height="62" rx="2" fill="#2E5BFF"/>
+<text x="630" y="325" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">modal_pipeline.py &#183; C</text>
+<text x="630" y="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">MHCflurry 2.1.2: 16,134 peptide windows</text>
+<text x="630" y="355" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">x 12 HLA alleles, NET-EpiRank score</text>
+<rect x="904" y="304" width="272" height="82" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="904" y="314" width="4" height="62" rx="2" fill="#0F9D8C"/>
+<text x="918" y="325" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#14161A">modal_analysis.py + modal_enrich.py</text>
+<text x="918" y="340" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">20,000 weight draws, LOO, ECE &#183; NK</text>
+<text x="918" y="355" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.2" fill="#3B4150">synapse, library tables, RSA, 7XNA fit</text>
+<rect x="40" y="410" width="7" height="7" rx="1.5" fill="#2E5BFF"/>
+<text x="54" y="420" font-family="Consolas, Menlo, monospace" font-size="10.6" letter-spacing="1.4" fill="#3B4150">3 &#183; ARTIFACTS &#183; web/data, bundled offline into bundle.js</text>
+<rect x="40" y="432" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="54" y="453" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">surfaceome_safety.json</text>
+<text x="54" y="468" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">28 genes x 4 cohorts x TWS parts</text>
+<rect x="268" y="432" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="282" y="453" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">riptag2_bridge.json</text>
+<text x="282" y="468" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">5 stages &#183; identity &#183; 3 verdicts</text>
+<rect x="496" y="432" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="510" y="453" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">sstr2_epirank.json</text>
+<text x="510" y="468" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">1,862 peptides, 12 x IC50, track</text>
+<rect x="724" y="432" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="738" y="453" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">analysis_robustness.json</text>
+<text x="738" y="468" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">Monte-Carlo, LOO, ECE, corr</text>
+<rect x="952" y="432" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="966" y="453" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">nk_synapse.json</text>
+<text x="966" y="468" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">212 samples &#183; NK balance &#183; matrix</text>
+<rect x="40" y="498" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="54" y="519" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">enrich_tables.json</text>
+<text x="54" y="534" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">lengths &#183; allele binders &#183; IEDB</text>
+<rect x="268" y="498" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="282" y="519" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">structure_extra.json</text>
+<text x="282" y="534" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">369 RSA values &#183; 7XNA overlay</text>
+<rect x="496" y="498" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="510" y="519" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">hpa_protein.json</text>
+<text x="510" y="534" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">protein evidence, 28 genes</text>
+<rect x="724" y="498" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="738" y="519" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">population_coverage.json</text>
+<text x="738" y="534" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">IEDB algorithm on AFND, 5 pops</text>
+<rect x="952" y="498" width="212" height="58" rx="11" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<text x="966" y="519" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">proteome_uniqueness.json</text>
+<text x="966" y="534" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="9.8" fill="#3B4150">core scan vs 20,429 proteins</text>
+<rect x="40" y="580" width="7" height="7" rx="1.5" fill="#2E5BFF"/>
+<text x="54" y="590" font-family="Consolas, Menlo, monospace" font-size="10.6" letter-spacing="1.4" fill="#3B4150">4 &#183; THE PAGE (web/, one linear path)</text>
+<rect x="40" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="40" y="602" width="134" height="4.5" rx="2" fill="#9AA3B5"/>
+<text x="107" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">00 Intro</text>
+<rect x="183" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="183" y="602" width="134" height="4.5" rx="2" fill="#0F9D8C"/>
+<text x="250" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">01 Safety</text>
+<rect x="326" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="326" y="602" width="134" height="4.5" rx="2" fill="#2E5BFF"/>
+<text x="393" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">02 NK synapse</text>
+<rect x="469" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="469" y="602" width="134" height="4.5" rx="2" fill="#E19000"/>
+<text x="536" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">03 Mouse</text>
+<rect x="612" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="612" y="602" width="134" height="4.5" rx="2" fill="#6D4AFF"/>
+<text x="679" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">04 Vaccine</text>
+<rect x="755" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="755" y="602" width="134" height="4.5" rx="2" fill="#0EA5E9"/>
+<text x="822" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">05 Validation</text>
+<rect x="898" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="898" y="602" width="134" height="4.5" rx="2" fill="#64748B"/>
+<text x="965" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">06 Methods</text>
+<rect x="1041" y="602" width="134" height="46" rx="10" fill="#FFFFFF" stroke="#DDD9CC" stroke-width="1"/>
+<rect x="1041" y="602" width="134" height="4.5" rx="2" fill="#14161A"/>
+<text x="1108" y="631" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="600" fill="#14161A">07 Conclusion</text>
+<line x1="472" y1="266" x2="472" y2="300" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="472" y1="390" x2="472" y2="428" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="472" y1="560" x2="472" y2="598" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="760" y1="266" x2="760" y2="300" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="760" y1="390" x2="760" y2="428" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="760" y1="560" x2="760" y2="598" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="1048" y1="266" x2="1048" y2="300" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="1048" y1="390" x2="1048" y2="428" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="1048" y1="560" x2="1048" y2="598" stroke="#A9AFBB" stroke-width="1.7" marker-end="url(#ar)"/>
+<line x1="40" y1="666" x2="1160" y2="666" stroke="#DDD9CC" stroke-width="1"/>
+<text x="40" y="686" font-family="Consolas, Menlo, monospace" font-size="10" fill="#6C7280">A. Z. Abdelaal, MBBCh, PGD &#183; github.com/DrGM87</text>
+<text x="1160" y="686" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="10" fill="#6C7280">conceptual in-silico study &#183; not a wet-lab trial</text>
+</svg>

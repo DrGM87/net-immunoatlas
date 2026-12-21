@@ -206,7 +206,7 @@ def gate_js_syntax(g: Gates):
     except FileNotFoundError:
         g.check("js: node available", False, "node not found on PATH")
     try:
-        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py"), str(ROOT / "modal_enrich.py")], capture_output=True, text=True, timeout=60)
+        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py"), str(ROOT / "modal_enrich.py"), str(ROOT / "compute_local_enrich.py")], capture_output=True, text=True, timeout=60)
         g.check("py: modal_pipeline.py + modal_serve.py + modal_enrich.py compile", r2.returncode == 0, (r2.stderr or "").strip()[:300])
     except Exception as e:  # noqa: BLE001
         g.check("py: compile", False, str(e))
