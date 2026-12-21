@@ -54,7 +54,7 @@
   var PLOT_CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false };
   var BOX_PLOT_CONFIG = { displayModeBar: false, responsive: true };
 
-  var state = { cohort: 'PanNET', trajOn: {}, window3d: false, proteinMode: 'hotspot', proteinSpin: true, scoreBusy: false, nkMode: 'rho' };
+  var state = { cohort: 'PanNET', trajOn: {}, window3d: false, proteinMode: 'hotspot', proteinSpin: true, scoreBusy: false, nkMode: 'rho', pepDom: 'all', pepLen: 'all', pepAllele: 'any', scoreSort: { key: 'tws', dir: -1 } };
   var D = null;   // { sur, bri, epi }
   var R = null;   // residue lookup
   var inst = { hero: null, protein: null, windowScene: null };
@@ -296,7 +296,8 @@
       '<div class="dr-section"><div class="dr-section-title">Human progression (GSE73339)</div><div class="dr-bars">' + progHtml + '</div>' +
         (h ? '<div class="dr-note">Delta metastasis minus primary: ' + fmt(h.delta_met_minus_primary, 2) + ' log2.</div>' : '') + '</div>' +
       domHtml +
-      '<div class="dr-section"><div class="dr-kv" style="border-top:0"><span>Human / mouse length</span><b>' + g.human_len + ' / ' + g.mouse_len + ' aa</b></div>' +
+      '<div class="dr-section"><div class="dr-kv" style="border-top:0"><span>Tumour vs normal islet (log2 fold change)</span><b>' + fmt(g.tumor_vs_normal_log2fc, 2) + '</b></div>' +
+        '<div class="dr-kv"><span>Human / mouse length</span><b>' + g.human_len + ' / ' + g.mouse_len + ' aa</b></div>' +
         '<div class="dr-kv"><span>Ectodomain length</span><b>' + (g.ectodomain_len_human === null ? 'n/a' : g.ectodomain_len_human + ' aa') + '</b></div>' +
         '<div class="dr-kv"><span>Expressed in RIP1-Tag2 tumour</span><b>' + (g.expressed_in_rip1tag2_tumor ? 'yes' : 'no') + '</b></div>' +
         '<div class="dr-kv"><span>Expressed in human PanNET</span><b>' + (g.expressed_in_human_pannet ? 'yes' : 'no') + '</b></div></div>';
@@ -614,6 +615,7 @@
     renderSafetyInsights();
     renderMetastasis();
     renderHpa();
+    renderScorecard();
     initPlayground();
 
     $$('#cohortSeg button').forEach(function (b) {
@@ -624,6 +626,7 @@
         renderRank();
         renderHeatmap();
         renderSafetyInsights();
+        renderScorecard();
         renderPlayground();
         if (state.window3d) mountWindow3D(true);
       });
@@ -650,10 +653,17 @@
 
   // ------------------------------------------------------------------ step 02 mouse
   function trajGenes() {
-    // genes shown as chips: CAR targets and NK ligands, top 10 by insulinoma median
-    var arr = D.bri.genes.filter(function (g) { return (g.role === 'CAR_Target' || g.role === 'NK_Ligand') && g.stage_median && g.stage_median['Insulinoma Tumor'] !== null; });
+    // chips: CAR targets and NK-side genes with stage data, top 12 by insulinoma median, always reserving SSTR2, TGFB1, PVR and ULBP1
+    var roles = { CAR_Target: 1, NK_Ligand: 1, NK_Checkpoint: 1, TIME_Suppressor: 1, Cytokine_Armoring: 1 };
+    var arr = D.bri.genes.filter(function (g) { return roles[g.role] && g.stage_median && g.stage_median['Insulinoma Tumor'] !== null; });
     arr.sort(function (a, b) { return b.stage_median['Insulinoma Tumor'] - a.stage_median['Insulinoma Tumor']; });
-    return arr.slice(0, 10);
+    var out = [];
+    ['SSTR2', 'TGFB1', 'PVR', 'ULBP1'].forEach(function (sym) {
+      var g = arr.filter(function (x) { return x.symbol === sym; })[0];
+      if (g) out.push(g);
+    });
+    arr.forEach(function (g) { if (out.length < 12 && out.indexOf(g) < 0) out.push(g); });
+    return out;
   }
 
   function renderTraj() {
@@ -854,6 +864,7 @@
     renderTopPeptides();
     renderPopCov();
     renderUniq();
+    initPepTable();
     initScorer();
 
     var top = D.epi.peptides.slice().sort(function (a, b) { return b.epirank - a.epirank; })[0];
@@ -2007,6 +2018,134 @@
     });
     var pr = $('#btnPrint');
     if (pr) pr.addEventListener('click', function () { window.print(); });
+  }
+
+  // ================================================================== v5 blueprint items: scorecard, peptide table, lenses
+  function allPeptides() {
+    if (!state._pepAll) state._pepAll = (D.epi.peptides || []).concat(D.epi.sstr2_peptides || []);
+    return state._pepAll;
+  }
+  function peptideBySeq(seq) {
+    var arr = allPeptides();
+    for (var i = 0; i < arr.length; i++) if (arr[i].peptide === seq) return arr[i];
+    return null;
+  }
+
+  function renderScorecard() {
+    var tbl = $('#scorecardTable'); if (!tbl) return;
+    var cohort = state.cohort;
+    var key = state.scoreSort.key, dir = state.scoreSort.dir;
+    var rows = D.sur.genes.map(function (g) {
+      var tw = (g.tws || {})[cohort] || {};
+      var tt = (g.tumor || {})[cohort] || {};
+      var prim = ((g.tumor || {}).PanNET_Primary || {}).median;
+      var met = ((g.tumor || {}).PanNET_Metastasis || {}).median;
+      var mo = (g.gtex || {}).max_tier1_tissue || '';
+      var bg = bridgeBySymbol(g.symbol);
+      var dmeta = (num(met) !== null && num(prim) !== null) ? (met - prim) : null;
+      return {
+        sym: g.symbol, role: ROLE_LABEL[g.role] || g.role, tws: num(tw.score), risk: tw.risk_flag || g.risk_flag || 'UNKNOWN',
+        vital: num((g.gtex || {}).max_tier1), organ: TISSUE_SHORT[mo] || mo || 'n/a',
+        median: num(tt.median), pct: num(tt.pct_positive), ecto: g.has_ectodomain ? (g.ectodomain_len || 0) : 0,
+        verdict: bg ? (VERDICT_SHORT[bg.verdict] || bg.verdict) : 'n/a', meta: dmeta
+      };
+    });
+    rows.sort(function (a, b) {
+      var va = a[key], vb = b[key];
+      if (typeof va === 'string' || typeof vb === 'string') {
+        va = String(va === null || va === undefined ? '' : va); vb = String(vb === null || vb === undefined ? '' : vb);
+        return (va < vb ? -1 : (va > vb ? 1 : 0)) * dir;
+      }
+      if (va === null || va === undefined) va = dir === -1 ? -Infinity : Infinity;
+      if (vb === null || vb === undefined) vb = dir === -1 ? -Infinity : Infinity;
+      if (va === vb) return a.sym < b.sym ? -1 : 1;
+      return (va < vb ? -1 : 1) * dir;
+    });
+    var cols = [['sym', 'Gene'], ['role', 'Role'], ['tws', 'TWS'], ['risk', 'Risk'], ['vital', 'Vital max'], ['organ', 'Organ'], ['median', 'Tumour'], ['pct', '% pos'], ['ecto', 'Ectodomain'], ['verdict', 'Bridge'], ['meta', 'Met delta']];
+    var head = '<thead><tr>' + cols.map(function (c) {
+      var active = c[0] === key;
+      return '<th data-k="' + c[0] + '" tabindex="0"' + (active ? ' class="is-sorted" aria-sort="' + (dir === 1 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(c[1]) + (active ? (dir === 1 ? ' &uarr;' : ' &darr;') : '') + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = '<tbody>' + rows.map(function (r) {
+      return '<tr data-gene="' + esc(r.sym) + '">' +
+        '<td class="t-sym">' + esc(r.sym) + '</td><td>' + esc(r.role) + '</td>' +
+        '<td class="t-num"><b>' + fmt(r.tws, 1) + '</b></td>' +
+        '<td><span class="badge ' + (TIER_BADGE[r.risk] || 'badge-tmintra') + '">' + esc(TIER_SHORT[r.risk] || r.risk) + '</span></td>' +
+        '<td class="t-num">' + fmt(r.vital, 2) + '</td><td>' + esc(r.organ) + '</td>' +
+        '<td class="t-num">' + fmt(r.median, 2) + '</td><td class="t-num">' + pctTxt(r.pct, 0) + '</td>' +
+        '<td class="t-num">' + (r.ecto ? r.ecto + ' aa' : 'none') + '</td><td>' + esc(r.verdict) + '</td>' +
+        '<td class="t-num">' + (r.meta === null ? 'n/a' : (r.meta >= 0 ? '+' : '') + fmt(r.meta, 2)) + '</td></tr>';
+    }).join('') + '</tbody>';
+    tbl.innerHTML = head + body;
+    $$('#scorecardTable th').forEach(function (th) {
+      function sortNow() {
+        var k = th.dataset.k;
+        if (state.scoreSort.key === k) state.scoreSort.dir = -state.scoreSort.dir;
+        else {
+          state.scoreSort.key = k;
+          state.scoreSort.dir = (k === 'sym' || k === 'role' || k === 'risk' || k === 'organ' || k === 'verdict') ? 1 : -1;
+        }
+        renderScorecard();
+      }
+      th.addEventListener('click', sortNow);
+      th.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sortNow(); } });
+    });
+    $$('#scorecardTable tbody tr').forEach(function (tr) { tr.addEventListener('click', function () { openGeneDrawer(tr.dataset.gene); }); });
+    var sub = $('#scorecardSub');
+    if (sub) sub.textContent = (COHORT_LABEL[cohort] || cohort) + ' cohort · click a column header to sort · click a row for the gene card';
+  }
+
+  function renderPepTable() {
+    var tbl = $('#pepTable'); if (!tbl) return;
+    var dom = state.pepDom, len = state.pepLen, al = state.pepAllele;
+    var hla = D.epi.meta.hla_panel || [];
+    var ai = al === 'any' ? -1 : hla.indexOf(al);
+    var all = allPeptides();
+    var match = all.filter(function (p) {
+      if (dom !== 'all' && p.domain !== dom) return false;
+      if (len !== 'all' && String(p.length) !== String(len)) return false;
+      if (ai >= 0) { var a = (p.affinities_nm || [])[ai]; if (!(a && a < 500)) return false; }
+      return true;
+    });
+    match.sort(function (a, b) { return b.epirank - a.epirank; });
+    var rows = match.slice(0, 60);
+    var head = '<thead><tr>' + ['Peptide', 'Gene', 'Position', 'Len', 'Domain', 'Best HLA', 'IC50 nM', 'EpiRank', 'pTCR', 'Mouse %'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + rows.map(function (p) {
+      var db = PEPTIDE_DOMAIN[p.domain] || ['', p.domain];
+      return '<tr data-pep="' + esc(p.peptide) + '"><td class="t-sym">' + esc(p.peptide) + '</td><td>' + esc(p.gene) + '</td>' +
+        '<td class="t-num">' + p.start + '-' + p.end + '</td><td class="t-num">' + p.length + '</td>' +
+        '<td><span class="badge ' + db[0] + '">' + esc(db[1]) + '</span></td>' +
+        '<td>' + esc(String(p.best_allele || '').replace('HLA-', '')) + '</td><td class="t-num">' + fmt(p.best_affinity_nm, 1) + '</td>' +
+        '<td class="t-num"><b>' + fmt(p.epirank, 1) + '</b></td><td class="t-num">' + fmt(p.p_tcr, 2) + '</td>' +
+        '<td class="t-num">' + (p.mouse_identity_pct === null || p.mouse_identity_pct === undefined ? 'n/a' : fmt(p.mouse_identity_pct, 0)) + '</td></tr>';
+    }).join('') + '</tbody>';
+    tbl.innerHTML = head + body;
+    var sub = $('#pepTableSub');
+    if (sub) sub.textContent = match.length.toLocaleString('en-US') + ' of ' + all.length.toLocaleString('en-US') + ' peptides match · showing top ' + Math.min(60, match.length) + ' by EpiRank';
+    $$('#pepTable tbody tr').forEach(function (tr) {
+      tr.addEventListener('click', function () { var p = peptideBySeq(tr.dataset.pep); if (p) openPeptideDrawer(p); });
+    });
+  }
+
+  function initPepTable() {
+    var sel = $('#pepAlleleSel');
+    if (sel && !sel.dataset.filled) {
+      (D.epi.meta.hla_panel || []).forEach(function (a) {
+        var o = document.createElement('option'); o.value = a; o.textContent = a.replace('HLA-', ''); sel.appendChild(o);
+      });
+      sel.dataset.filled = '1';
+      sel.addEventListener('change', function () { state.pepAllele = sel.value; renderPepTable(); });
+    }
+    $$('#pepDomSeg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.pepDom = b.dataset.dom;
+        $$('#pepDomSeg button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        renderPepTable();
+      });
+    });
+    var ls = $('#pepLenSel');
+    if (ls) ls.addEventListener('change', function () { state.pepLen = ls.value; renderPepTable(); });
+    renderPepTable();
   }
 
   // ------------------------------------------------------------------ chrome

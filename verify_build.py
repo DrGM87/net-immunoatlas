@@ -236,8 +236,10 @@ def gate_html_assets(g: Gates):
     for pid in ("plotNKPanel", "plotNKBalance", "plotNKCoexpr", "plotNKFit", "plotVerdictSankey", "plotPopCov", "plotUniq", "plotSankeySafety", "plotSankeyLibrary", "plotPlayground", "plotMetastasis"):
         g.check(f"html: chart mount {pid} present", f'id="{pid}"' in html)
     g.check("html: eight-step path (steps 0..7)", all(f'data-step="{k}"' in html for k in range(8)))
-    for bid in ("btnRankCsv", "dlGenes", "dlPeptides", "dlSankey", "btnPrint", "quizCheck", "nkMatrixMode"):
+    for bid in ("btnRankCsv", "dlGenes", "dlPeptides", "dlSankey", "btnPrint", "quizCheck", "nkMatrixMode", "scorecardTable", "pepTable", "pepDomSeg", "pepLenSel", "pepAlleleSel"):
         g.check(f"html: control {bid} present", f'id="{bid}"' in html)
+    g.check("html: research lens links (L1, L2, L3)", all(s in html for s in ("L1", "L2", "L3")) and "research lens" in html)
+    g.check("html: NK ligand species alert callout", "Species alert" in html and "Raet1e" in html)
     g.check("html: blind-safe author pill", ("A. Z. Abdelaal, MBBCh, PGD" in html) and ("github.com/DrGM87" in html))
 
 

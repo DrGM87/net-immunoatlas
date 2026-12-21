@@ -92,10 +92,10 @@
         <p><b>Cancer vaccines need a peptide.</b> Any protein inside the cell is cut into short peptides and displayed on <button class="term" data-term="hla">HLA</button> class I molecules. A vaccine works only if the peptide is actually presented, looks foreign to T cells, and binds the HLA types a patient carries. Step 04 scores every 8 to 11-residue window of seven NET antigens.</p>
         <p><b>The NK cell has its own agenda.</b> A CAR is not the only thing an NK cell reads. Step 02 checks the rest of the synapse in the same 212 tumours: NKG2D and DNAM-1 ligands (MICA, MICB, ULBP1, PVR, NECTIN2), checkpoint ligands (HLA-E, CD47), TGFB1 and the IL-15 armoring handle, plus which CAR targets are co-expressed with each other.</p>
         <p><b>Between the two sits the mouse.</b> Most CAR-NK and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 03 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
-        <div class="qlinks">
-          <a class="qlink" href="#ch-safety"><span class="q-num">01</span><span class="q-body"><b>Safety</b><span>Which surface target leaves healthy organs alone?</span></span></a>
-          <a class="qlink" href="#ch-mouse"><span class="q-num">02</span><span class="q-body"><b>Mouse</b><span>Will one binder work in human and mouse?</span></span></a>
-          <a class="qlink" href="#ch-vaccine"><span class="q-num">03</span><span class="q-body"><b>Vaccine</b><span>Which peptide should a vaccine show?</span></span></a>
+        <div class="qlinks" aria-label="Start from a research lens">
+          <a class="qlink" href="#ch-safety"><span class="q-num">L1</span><span class="q-body"><b>CAR-NK target and RIP1-Tag2 bridge</b><span>Antwerp / IDIBELL / SGS &middot; start at 01 Safety, continue to 03 Mouse</span></span></a>
+          <a class="qlink" href="#ch-vaccine"><span class="q-num">L2</span><span class="q-body"><b>SSTR2 dendritic-cell epitope discovery</b><span>Erasmus MC / myNEO / SGS &middot; start at 04 Vaccine</span></span></a>
+          <a class="qlink" href="#ch-nk"><span class="q-num">L3</span><span class="q-body"><b>Multi-antigen TIL and TIME resistance</b><span>LUM Bari / ICR London / SGS &middot; start at 02 NK synapse, then 04 Vaccine</span></span></a>
         </div>
       </div>
       <figure class="card figure-card reveal" id="figIslet">
@@ -212,6 +212,17 @@
         <b>What it is:</b> rows are genes, sorted by the score on the right (top = best window). The first four columns are tumours; the rest are normal organs. Dark = more RNA. <b>How to read it:</b> a good target is dark under the four tumour headers and pale across the organ block. Compare CDH17 near the top with CHGA or CD47 below. Click a row for the gene card.
       </div>
       <div class="plot plot-tall" id="plotHeat"></div>
+    </figure>
+
+    <figure class="card chart-card reveal" id="cardScorecard">
+      <figcaption class="chart-head">
+        <div><h3>The scorecard: all 28 genes, sortable</h3><p class="chart-sub" id="scorecardSub">PanNET &middot; click a column header to sort &middot; click a row for the gene card</p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoScorecard" aria-label="How to read this table" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoScorecard" hidden>
+        <b>What it is:</b> one row per gene with the numbers behind the charts: <button class="term" data-term="tws">Therapeutic Window Score</button> for the chosen cohort, its risk flag, the highest vital-organ value and which organ it is, tumour median, percent positive, ectodomain length, the cross-species verdict and the primary-to-metastasis change in PanNET. <b>How to read it:</b> click a column header to sort, click again to reverse; click a row to open the gene card with the organ radar. Sorting by <b>Met delta</b> shows which targets are gained or lost when the tumour spreads.
+      </div>
+      <div class="table-wrap" id="scorecardWrap"><table class="data-table" id="scorecardTable"></table></div>
     </figure>
 
     <figure class="card chart-card reveal" id="cardPlayground">
@@ -382,6 +393,10 @@
       </figure>
     </div>
 
+    <div class="callout reveal" role="note">
+      <b>Species alert, NK ligands.</b> Mouse NK cells do not use a direct MICA/MICB pair: the mouse NKG2D ligands are Raet1e, H60a and Ulbp1 (the orthologs of MICA, MICB and ULBP1 in our panel), and Qa-1b (H2-T23) stands in for HLA-E. Raet1e, H60a, Ulbp1 and H2-T23 are not on the GPL6246 array, so those bridge rows stay blank rather than imputed; a RIP1-Tag2 experiment should read PVR, Nectin2 and the NKG2D axis with qPCR or a targeted panel instead.
+    </div>
+
     <figure class="card chart-card reveal" id="cardDomains">
       <figcaption class="chart-head">
         <div>
@@ -517,6 +532,27 @@
         <div class="plot plot-topPep" id="plotTopPep"></div>
       </figure>
     </div>
+
+    <figure class="card chart-card reveal" id="cardPepTable">
+      <figcaption class="chart-head">
+        <div><h3>The peptide table, filterable</h3><p class="chart-sub" id="pepTableSub">library peptides &middot; sorted by NET-EpiRank</p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoPepTable" aria-label="How to read this table" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoPepTable" hidden>
+        <b>What it is:</b> every library peptide (the payload antigens plus all SSTR2 windows) with its NET-EpiRank and supporting numbers. <b>How to read it:</b> filter by domain (where the window sits in the protein), by length, or by an HLA allele it must bind under 500 nM; the table keeps the top 60 matches by EpiRank and states how many matched. Click a row for the full peptide card with all 12 HLA affinities.
+      </div>
+      <div class="pt-filters">
+        <div class="seg" id="pepDomSeg" role="group" aria-label="Domain filter">
+          <button type="button" data-dom="all" class="is-on">All domains</button>
+          <button type="button" data-dom="Strict_Extracellular">Strict extracellular</button>
+          <button type="button" data-dom="Juxtamembrane_Extended_ECD">Juxtamembrane +/-5</button>
+          <button type="button" data-dom="Transmembrane_Intracellular">Membrane / inside</button>
+        </div>
+        <label class="pt-sel">Length <select id="pepLenSel" aria-label="Peptide length filter"><option value="all">all</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select></label>
+        <label class="pt-sel">Binds HLA <select id="pepAlleleSel" aria-label="HLA allele filter"><option value="any">any</option></select></label>
+      </div>
+      <div class="table-wrap" id="pepTableWrap"><table class="data-table" id="pepTable"></table></div>
+    </figure>
 
     <div class="grid cols-1-1">
       <figure class="card chart-card reveal" id="cardPopCov">
