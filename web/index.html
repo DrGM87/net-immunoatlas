@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NET-ImmunoAtlas | Surfaceome safety, RIP1-Tag2 bridge and SSTR2 immunogenicity</title>
+<meta name="description" content="Integrative surfaceome safety, cross-species RIP1-Tag2 translation and SSTR2 peptide-MHC immunogenicity atlas for neuroendocrine tumours. A. Z. Abdelaal, MBBCh, PGD.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="36" height="36" role="img" aria-label="NET-ImmunoAtlas mark">
+          <defs>
+            <linearGradient id="bm1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0066CC"/><stop offset="0.55" stop-color="#0FA3A3"/><stop offset="1" stop-color="#0B7A68"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="url(#bm1)"/>
+          <circle cx="14" cy="15" r="4.2" fill="#FFFFFF" opacity="0.95"/>
+          <circle cx="26" cy="14" r="2.6" fill="#FFFFFF" opacity="0.7"/>
+          <circle cx="25" cy="26" r="5" fill="#FFFFFF" opacity="0.9"/>
+          <circle cx="13" cy="27" r="2.4" fill="#FFFFFF" opacity="0.65"/>
+          <path d="M16.5 18.5 L21.5 22.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+          <path d="M17.5 13 L22.5 13.6" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">NET&#8209;ImmunoAtlas</div>
+        <div class="brand-sub">Surfaceome safety · cross-species bridge · peptide immunogenicity</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="mainTabs" aria-label="Atlas views">
+      <button class="tab is-active" data-view="surfaceome" type="button"><span class="tab-no">01</span> Surfaceome safety</button>
+      <button class="tab" data-view="bridge" type="button"><span class="tab-no">02</span> RIP1&#8209;Tag2 bridge</button>
+      <button class="tab" data-view="epirank" type="button"><span class="tab-no">03</span> NET&#8209;EpiRank</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="author-pill" title="Author attribution">
+        <span class="author-dot"></span>A. Z. Abdelaal, MBBCh, PGD <span class="sep">·</span> github.com/DrGM87
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Integrative atlas for neuroendocrine tumours
+        </div>
+        <h1>Where to hit a NET <span class="grad">without hitting the patient.</span></h1>
+        <p class="lede">
+          Three linked questions for CAR&#8209;NK and vaccine translation: which surface antigens open a clean
+          first&#8209;in&#8209;human window against vital organs, which human targets survive the jump to the
+          RIP1&#8209;Tag2 mouse, and which SSTR2 peptides are actually presented and immunogenic.
+        </p>
+        <div class="hero-tags">
+          <span class="htag">GSE98894 · 212 GEP&#8209;NET</span>
+          <span class="htag">GSE118014 · 33 PanNET</span>
+          <span class="htag">GSE73514 · 22 RIP1&#8209;Tag2</span>
+          <span class="htag">GTEx v10 · 68 tissues</span>
+          <span class="htag">ESM&#8209;2 650M + MHCflurry 2.1.2</span>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="lens-label">Consortium quick lenses</div>
+        <div class="lens-grid" id="lensButtons">
+          <button class="lens is-active" data-lens="1" type="button">
+            <span class="lens-k">Lens 1</span>
+            <span class="lens-t">CAR&#8209;NK target and vital&#8209;organ window</span>
+            <span class="lens-c">Antwerp · IDIBELL · SGS</span>
+          </button>
+          <button class="lens" data-lens="2" type="button">
+            <span class="lens-k">Lens 2</span>
+            <span class="lens-t">SSTR2 dendritic&#8209;cell epitope discovery</span>
+            <span class="lens-c">Erasmus MC · myNEO · SGS</span>
+          </button>
+          <button class="lens" data-lens="3" type="button">
+            <span class="lens-k">Lens 3</span>
+            <span class="lens-t">Multi&#8209;antigen TIL and immune resistance</span>
+            <span class="lens-c">LUM Bari · ICR London · SGS</span>
+          </button>
+        </div>
+        <div class="lens-callout" id="lensCallout" hidden>
+          <div class="lens-callout-body">
+            <span class="lens-callout-title" id="lensCalloutTitle"></span>
+            <span id="lensCalloutText"></span>
+          </div>
+          <button class="link-btn" id="clearLens" type="button">Clear lens</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-row" id="kpiRow" aria-label="Headline numbers">
+      <div class="kpi is-loading"><div class="kpi-label">Loading atlas</div><div class="kpi-value">...</div></div>
+    </section>
+
+    <div class="source-banner" id="sourceBanner">
+      <span class="dot-emerald"></span> <span id="sourceText">Loading precomputed artifacts</span>
+      <span class="source-right" id="sourceStamp"></span>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 1: SURFACEOME SAFETY                                          -->
+    <!-- ================================================================== -->
+    <section class="view" id="view-surfaceome" aria-label="Surfaceome safety">
+
+      <div class="view-head">
+        <div>
+          <div class="view-kicker">View 01 · Clinical translation filter</div>
+          <h2>CAR&#8209;NK surfaceome and first&#8209;in&#8209;human window</h2>
+          <p class="view-sub">28 surface antigens, NK ligands and checkpoint molecules across human GEP&#8209;NET subtypes versus GTEx vital organs. Bubble size carries tumour positivity; colour carries the safety tier.</p>
+        </div>
+        <div class="view-controls">
+          <div class="seg" id="cohortSeg" role="tablist" aria-label="Tumour cohort">
+            <button class="seg-btn is-active" data-cohort="PanNET" type="button">PanNET · n=113</button>
+            <button class="seg-btn" data-cohort="siNET" type="button">siNET · n=81</button>
+            <button class="seg-btn" data-cohort="rNET" type="button">rNET · n=18</button>
+            <button class="seg-btn" data-cohort="GSE118014" type="button">GSE118014 · n=33</button>
+          </div>
+        </div>
+      </div>
+
+      <article class="card card-scatter">
+        <div class="card-head">
+          <div>
+            <h3>Therapeutic window: tumour signal against vital&#8209;organ liability</h3>
+            <p class="card-sub">x: highest Tier&#8209;1 vital-organ expression (log2 TPM+1) · y: cohort median (log2 normalised +1) · bubble: % positive tumours. Click a gene to open its evidence card.</p>
+          </div>
+          <div class="role-chips" id="roleChips" aria-label="Filter by role"></div>
+        </div>
+        <div class="chart chart-tall" id="chartWindow" role="img" aria-label="Therapeutic window scatter plot"></div>
+        <div class="chart-notes">
+          <span><b>Reading:</b> top&#8209;left is the safe, tumour&#8209;selective quadrant. Dashed vertical lines at 2.5 and 4.5 log2 TPM mark moderate and high off&#8209;tumour risk. Horizontal dashed line at 3.0 marks the positive threshold.</span>
+        </div>
+      </article>
+
+      <div class="grid-12">
+        <article class="card span-8">
+          <div class="card-head">
+            <div>
+              <h3>Antigen expression across tumours and normal tissues</h3>
+              <p class="card-sub">Rows ordered by CAR&#8209;NK Therapeutic Window Score in <span id="heatCohortName">PanNET</span>. Tumour cohorts (GSE98894 log2 CPM+1, GSE118014 log2 TPM+1) sit beside GTEx v10 normal tissue medians (log2 TPM+1).</p>
+            </div>
+            <div class="heat-scale-note"><span class="scale-swatch"></span> low to high</div>
+          </div>
+          <div class="chart chart-heat" id="chartHeatmap" role="img" aria-label="Gene by tissue heatmap"></div>
+        </article>
+
+        <aside class="card span-4">
+          <div class="card-head">
+            <div>
+              <h3>Top CAR&#8209;NK candidates</h3>
+              <p class="card-sub">Ranked by Therapeutic Window Score in <span id="topCohortName">PanNET</span>. Score blends window, positivity and ectodomain presence.</p>
+            </div>
+          </div>
+          <ol class="top-list" id="topCandidates"></ol>
+          <div class="tws-formula">
+            <div class="tws-formula-title">TWS composition</div>
+            <div class="tws-formula-row"><span class="fdot f-blue"></span>60% window</div>
+            <div class="tws-formula-row"><span class="fdot f-teal"></span>30% % positive</div>
+            <div class="tws-formula-row"><span class="fdot f-amber"></span>10% ectodomain</div>
+          </div>
+        </aside>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Target scorecard</h3>
+            <p class="card-sub">All 28 panel genes. Click any column header to sort, click a row for the full evidence card. <span id="scoreCount" class="count-pill"></span></p>
+          </div>
+          <div class="table-tools">
+            <input class="search" id="geneSearch" type="search" placeholder="Search gene, role, tissue" aria-label="Search scorecard">
+            <button class="btn btn-ghost" id="downloadScorecard" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="scorecardTable">
+            <thead id="scorecardHead"></thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 2: RIP1-TAG2 BRIDGE                                           -->
+    <!-- ================================================================== -->
+    <section class="view is-hidden" id="view-bridge" aria-label="RIP1-Tag2 translational bridge">
+
+      <div class="view-head">
+        <div>
+          <div class="view-kicker">View 02 · Cross&#8209;species translation</div>
+          <h2>RIP1&#8209;Tag2 to human PanNET bridge</h2>
+          <p class="view-sub">Stage&#8209;resolved murine expression (GSE73514, 22 samples, five stages) paired with exact UniProt extracellular ectodomain identity between human and mouse orthologs. GEO annotates GSE73339 as human PanNET (29 samples), used as the human primary&#8209;to&#8209;metastasis reference.</p>
+        </div>
+        <div class="view-controls">
+          <button class="btn btn-ghost" id="bridgeSelectAll" type="button">Plot all assayed genes</button>
+          <button class="btn btn-ghost" id="bridgeSelectDefault" type="button">Reset selection</button>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <article class="card span-8">
+          <div class="card-head">
+            <div>
+              <h3>Five&#8209;stage RIP1&#8209;Tag2 trajectory</h3>
+              <p class="card-sub">Stage medians (log2 RMA). Toggle genes below; hover for values. Dashed stage band marks the angiogenic switch.</p>
+            </div>
+          </div>
+          <div class="chip-wrap" id="trajectoryChips"></div>
+          <div class="chart chart-tall" id="chartTrajectory" role="img" aria-label="RIP1-Tag2 five-stage trajectory chart"></div>
+        </article>
+
+        <aside class="card span-4">
+          <div class="card-head">
+            <div>
+              <h3>Progression design</h3>
+              <p class="card-sub">GSE73514, Affymetrix MoGene 1.0 ST (GPL6246).</p>
+            </div>
+          </div>
+          <div class="stage-stack" id="stageStack"></div>
+          <div class="mini-note">
+            <b>Array coverage.</b> Mouse NKG2D ligands (Raet1e, H60a, Ulbp1) and H2&#8209;T23 are not represented on GPL6246; their rows stay blank on purpose rather than being imputed.
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid-12">
+        <article class="card span-7">
+          <div class="card-head">
+            <div>
+              <h3>Cross&#8209;species scFv quadrant</h3>
+              <p class="card-sub">x: human&#8209;mouse extracellular ectodomain identity (%). y: RIP1&#8209;Tag2 insulinoma median. Bubble: human PanNET median. Dashed lines at 85% identity and 5.0 log2 expression.</p>
+            </div>
+          </div>
+          <div class="chart chart-tall" id="chartQuadrant" role="img" aria-label="Cross-species scFv quadrant chart"></div>
+        </article>
+
+        <article class="card span-5">
+          <div class="card-head">
+            <div>
+              <h3>SSTR2 domain discovery</h3>
+              <p class="card-sub">Exact positional identity between human P30874 and mouse P30875. Click a domain to inspect the aligned sequences.</p>
+            </div>
+          </div>
+          <div class="domain-pills" id="sstr2DomainPills"></div>
+          <div class="seq-align" id="domainAlign"></div>
+          <div class="discovery-banner">
+            <span class="disc-icon">↗</span>
+            <span id="discoveryText"><b>ECL1 and ECL2 are 100.0% identical</b> between human and mouse (ECD1 67.4%, ECL3 90.0%). Whole&#8209;ectodomain identity is 84.0%, just under the 85% rule: a loop&#8209;directed ECL1/ECL2 scFv is the cross&#8209;reactive design route, while the full ectodomain is flagged as requiring a murine surrogate.</span>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>DC3 translational verdict</h3>
+            <p class="card-sub">CAR targets classified from ectodomain identity and RIP1&#8209;Tag2 expression. Click a row for the gene bridge card.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="bridgeTable">
+            <thead>
+              <tr>
+                <th>Gene</th><th>Human / mouse</th><th>Ectodomain identity</th><th>RIP1&#8209;Tag2 insulinoma</th>
+                <th>Human PanNET median</th><th>Human % positive</th><th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="bridgeTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Human progression check: GSE73339 primary versus metastasis</h3>
+            <p class="card-sub">29 human PanNET samples (20 primary, 9 metastasis; GEO organism Homo sapiens, GPL6244). Dumbbells connect primary to metastasis medians for selected genes.</p>
+          </div>
+          <div class="chip-wrap chip-inline" id="progressionChips"></div>
+        </div>
+        <div class="chart chart-mid" id="chartProgression" role="img" aria-label="Human primary versus metastasis dumbbell chart"></div>
+      </article>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 3: NET-EPIRANK                                                -->
+    <!-- ================================================================== -->
+    <section class="view is-hidden" id="view-epirank" aria-label="NET-EpiRank peptide immunogenicity">
+
+      <div class="view-head">
+        <div>
+          <div class="view-kicker">View 03 · Peptide&#8209;MHC immunogenicity</div>
+          <h2>SSTR2 and NET antigen peptide ranker</h2>
+          <p class="view-sub">8 to 11&#8209;mer windows from SSTR2 plus six NET antigens, tagged by topology, scored with MHCflurry 2.1.2 presentation and an ESM&#8209;2 (650M) TCR&#8209;immunogenicity head trained on human IEDB class&#8209;I T&#8209;cell assays with leak&#8209;free GroupKFold validation.</p>
+        </div>
+      </div>
+
+      <div class="stat-strip" id="epirankStats"></div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Model validation: leak&#8209;free GroupKFold by central 5&#8209;mer</h3>
+            <p class="card-sub">Out&#8209;of&#8209;fold predictions on held&#8209;out IEDB human T&#8209;cell assays; peptides sharing a central 5&#8209;mer never cross folds. Biophysical baseline uses the 8 TCR&#8209;contact features only.</p>
+          </div>
+          <div class="val-meta" id="valMeta"></div>
+        </div>
+        <div class="grid-4">
+          <div class="chart chart-mini" id="chartRoc" role="img" aria-label="ROC curve"></div>
+          <div class="chart chart-mini" id="chartPr" role="img" aria-label="Precision recall curve"></div>
+          <div class="chart chart-mini" id="chartCalib" role="img" aria-label="Calibration plot"></div>
+          <div class="chart chart-mini" id="chartImportance" role="img" aria-label="Feature importance chart"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>SSTR2 residue immunogenicity track</h3>
+            <p class="card-sub">369 residues of human SSTR2 (P30874). Max NET&#8209;EpiRank over all covering peptides (blue) and max ESM&#8209;2 TCR probability (violet dashed). Shaded bands: topology. Extracellular loops are highlighted.</p>
+          </div>
+          <div class="topo-legend">
+            <span><i class="sw sw-ext"></i>Extracellular</span>
+            <span><i class="sw sw-jux"></i>Juxtamembrane ±5 aa</span>
+            <span><i class="sw sw-tm"></i>Transmembrane</span>
+            <span><i class="sw sw-cyto"></i>Cytoplasmic</span>
+          </div>
+        </div>
+        <div class="chart chart-tall" id="chartResidueTrack" role="img" aria-label="SSTR2 residue immunogenicity track"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Domain ribbon explorer</h3>
+            <p class="card-sub">Every SSTR2 residue, coloured by max NET&#8209;EpiRank. Click a residue to list the peptides that cover it; hover for topology, conservation and score.</p>
+          </div>
+          <div class="ribbon-scale"><span>0</span><span class="ribbon-grad"></span><span>100</span><span class="ribbon-cap">EpiRank</span></div>
+        </div>
+        <div class="ribbon" id="domainRibbon"></div>
+      </article>
+
+      <div class="grid-12">
+        <article class="card span-7">
+          <div class="card-head">
+            <div>
+              <h3>12&#8209;HLA supertype binding heatmap</h3>
+              <p class="card-sub">Top 20 SSTR2 peptides by NET&#8209;EpiRank. Cell text: MHCflurry affinity (nM); colour: log10 IC50, darker is stronger. Click a row for the peptide card.</p>
+            </div>
+          </div>
+          <div class="chart chart-heat2" id="chartHlaHeatmap" role="img" aria-label="HLA supertype binding heatmap"></div>
+        </article>
+
+        <article class="card span-5 scorer-card">
+          <div class="card-head">
+            <div>
+              <h3>Live peptide scorer</h3>
+              <p class="card-sub">Paste any 8 to 14&#8209;mer. Precomputed peptides return their exact MHCflurry and ESM&#8209;2 values; new sequences use the allele anchor model plus TCR&#8209;contact biophysics.</p>
+            </div>
+          </div>
+          <div class="scorer-form">
+            <input class="seq-input" id="scoreSeq" type="text" maxlength="14" spellcheck="false" autocomplete="off" placeholder="e.g. ALVHWPFGK" aria-label="Peptide sequence">
+            <select class="select" id="scoreAllele" aria-label="HLA allele"></select>
+            <button class="btn btn-primary" id="scoreBtn" type="button">Score peptide</button>
+          </div>
+          <div class="preset-row" id="presetRow"></div>
+          <div class="scorer-result" id="scorerResult" aria-live="polite">
+            <div class="scorer-empty">Pick a preset or type a peptide sequence to score it.</div>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>Peptide library</h3>
+            <p class="card-sub">All SSTR2 windows plus the top 60 peptides per NET antigen. Sort, filter by topology, length or gene, click a row for the full 12&#8209;allele card. <span id="pepCount" class="count-pill"></span></p>
+          </div>
+          <div class="table-tools">
+            <input class="search" id="pepSearch" type="search" placeholder="Search peptide" aria-label="Search peptides">
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label">Gene</span>
+            <select class="select" id="pepGene"></select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Topology</span>
+            <div class="chip-set" id="pepDomainChips">
+              <button class="chip is-active" data-domain="All" type="button">All</button>
+              <button class="chip" data-domain="Strict_Extracellular" type="button">Strict ECD</button>
+              <button class="chip" data-domain="Juxtamembrane_Extended_ECD" type="button">Juxtamembrane ±5</button>
+              <button class="chip" data-domain="Transmembrane_Intracellular" type="button">TM / intracellular</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Length</span>
+            <div class="chip-set" id="pepLengthChips">
+              <button class="chip is-active" data-length="All" type="button">All</button>
+              <button class="chip" data-length="8" type="button">8</button>
+              <button class="chip" data-length="9" type="button">9</button>
+              <button class="chip" data-length="10" type="button">10</button>
+              <button class="chip" data-length="11" type="button">11</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Allele column</span>
+            <select class="select" id="pepAllele"></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="pepTable">
+            <thead id="pepHead"></thead>
+            <tbody id="pepBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pepPager"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <div class="footer-brand">NET&#8209;ImmunoAtlas</div>
+      <div class="footer-note">A. Z. Abdelaal, MBBCh, PGD · github.com/DrGM87 · Open, login&#8209;free research prototype. Data: NCBI GEO, GTEx v10, UniProtKB, NIH IEDB. Not for clinical use.</div>
+    </div>
+    <div class="footer-right">
+      <span class="foot-pill">Static artifacts · instant load</span>
+      <span class="foot-pill">Modal serverless API · scales to zero</span>
+    </div>
+  </footer>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="detailDrawer" aria-hidden="true" aria-label="Detail card">
+  <div class="drawer-head">
+    <div id="drawerTitle" class="drawer-title"></div>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close detail card">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/plotly-2.35.2.min.js"></script>
+<script src="data/bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
