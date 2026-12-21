@@ -6,7 +6,7 @@ Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 
 - Live app (GitHub Pages static mirror): https://drgm87.github.io/net-immunoatlas/
 - Serverless API + app: the Modal endpoint printed by `modal deploy modal_serve.py` (append `/api/docs` for the OpenAPI console)
-- Previews: `web/preview.png`, `web/preview_bridge.png`, `web/preview_epirank.png`
+- Previews: `web/preview.png` (hero and tour entry points), `web/preview_tour.png` (guided tour running), `web/preview_bridge.png`, `web/preview_epirank.png` (learning goals and validation tiles)
 
 A login-free, zero-database **teaching and research atlas** built on public human and murine neuroendocrine tumour data. It is written so a medical student can follow it without prior immunology or bioinformatics: a plain-language primer, learning goals for every view, an explanation for every chart and table, a 40-term glossary and a guided tour. Three linked views answer three questions a CAR-NK or vaccine programme has to settle before the bench:
 
