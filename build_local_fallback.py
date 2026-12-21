@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "web" / "data"
-FILES = ["surfaceome_safety.json", "riptag2_bridge.json", "sstr2_epirank.json"]
+FILES = ["surfaceome_safety.json", "riptag2_bridge.json", "sstr2_epirank.json", "analysis_robustness.json"]
 
 
 def has_bad_number(obj) -> bool:

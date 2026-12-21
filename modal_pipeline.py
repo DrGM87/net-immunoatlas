@@ -1155,6 +1155,32 @@ def train_esm2_tcell_head():
     auroc_b = float(roc_auc_score(y, oof_b))
     print("OOF AUROC", round(auroc, 4), "AUPRC", round(auprc, 4), "lgbm", round(auroc_a, 4), "mlp", round(auroc_b, 4), flush=True)
 
+    # ---- 3b. bootstrap 95% CI of the out-of-fold AUROC (peptide-level resampling) ----
+    brng = np.random.default_rng(20261221)
+    boot = []
+    for _ in range(2000):
+        idx = brng.integers(0, len(y), len(y))
+        if y[idx].min() == y[idx].max():
+            continue
+        boot.append(float(roc_auc_score(y[idx], oof[idx])))
+    boot_lo, boot_hi = np.percentile(boot, [2.5, 97.5])
+
+    # ---- 3c. label-permutation control: shuffle the labels, retrain the LightGBM head on the same folds ----
+    y_perm = brng.permutation(y)
+    oof_perm = np.zeros(len(y), dtype=np.float64)
+    for fi, (tr, va) in enumerate(gkf.split(X_emb, y_perm, groups)):
+        sc_p = StandardScaler()
+        Etr_p = sc_p.fit_transform(X_emb[tr])
+        Eva_p = sc_p.transform(X_emb[va])
+        pca_p = PCA(n_components=256, random_state=42)
+        Ztr_p = np.hstack([pca_p.fit_transform(Etr_p), sf[tr]])
+        Zva_p = np.hstack([pca_p.transform(Eva_p), sf[va]])
+        m_p = lgb.LGBMClassifier(**LGB_PARAMS).fit(Ztr_p, y_perm[tr])
+        oof_perm[va] = m_p.predict_proba(Zva_p)[:, 1]
+    auroc_perm = float(roc_auc_score(y_perm, oof_perm))
+    print("bootstrap 95% CI", round(float(boot_lo), 4), round(float(boot_hi), 4), "n_boot", len(boot),
+          "label-permutation AUROC", round(auroc_perm, 4), flush=True)
+
     # biophysical-only baseline (8 TCR-contact features, same folds)
     oof_phys = np.zeros(len(y))
     for fi, (tr, va) in enumerate(gkf.split(X_emb, y, groups)):
@@ -1162,6 +1188,11 @@ def train_esm2_tcell_head():
         m.fit(phys[tr], y[tr])
         oof_phys[va] = m.predict_proba(phys[va])[:, 1]
     auroc_phys = float(roc_auc_score(y, oof_phys))
+    # save the out-of-fold predictions for reuse (about 1 MB)
+    pd.DataFrame({
+        "y": y.astype(int), "oof": np.round(oof, 5), "oof_lgbm": np.round(oof_a, 5),
+        "oof_mlp": np.round(oof_b, 5), "oof_phys": np.round(oof_phys, 5),
+    }).to_parquet("/vol/epirank_oof.parquet", index=False)
     m_full = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, random_state=42, n_jobs=-1, verbose=-1).fit(phys, y)
     phys_imp = {nm: round(float(imp), 2) for nm, imp in zip(PHYS_NAMES, m_full.feature_importances_)}
 
@@ -1203,6 +1234,9 @@ def train_esm2_tcell_head():
         "fold_auroc": fold_aucs,
         "auroc_components": {"lgbm_pca256_seq": round(auroc_a, 4), "mlp_768_192": round(auroc_b, 4), "blend": round(auroc, 4)},
         "auroc_biophysical_only": round(auroc_phys, 4),
+        "auroc_ci95": [round(float(boot_lo), 4), round(float(boot_hi), 4)],
+        "n_bootstrap": int(len(boot)),
+        "auroc_label_permutation": round(auroc_perm, 4),
         "physchem_importance": phys_imp,
         "roc": {"fpr": [round(float(x), 4) for x in fpr], "tpr": [round(float(x), 4) for x in tpr]},
         "pr": {"recall": [round(float(x), 4) for x in rec], "precision": [round(float(x), 4) for x in prec]},

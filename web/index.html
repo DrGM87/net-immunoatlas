@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NET-ImmunoAtlas: can a CAR or vaccine target a NET safely?</title>
-<meta name="description" content="A visual atlas of neuroendocrine tumour surface targets, cross-species translation and SSTR2 peptide immunogenicity, built on public human and murine data.">
+<title>NET-ImmunoAtlas: a computational atlas of NET surface targets and T-cell antigens</title>
+<meta name="description" content="Conceptual in-silico atlas of neuroendocrine tumour surface targets, cross-species translation and SSTR2 peptide immunogenicity. Public data, AI-driven predictions, not a wet-lab trial.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161A'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%232E5BFF'/%3E%3Ccircle cx='21' cy='11' r='2.5' fill='%230F9D8C'/%3E%3Ccircle cx='21' cy='21' r='2.5' fill='%23E19000'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,15 +23,19 @@
         <circle cx="17.5" cy="8.5" r="2.1" fill="#0F9D8C"/>
         <circle cx="17.5" cy="17.5" r="2.1" fill="#E19000"/>
       </svg>
-      <span class="brand-txt">NET-ImmunoAtlas</span>
+      <span class="brand-body"><span class="brand-txt">NET-ImmunoAtlas</span><span class="brand-cap">Computational immuno-oncology &middot; in silico</span></span>
     </a>
     <nav class="path" id="pathNav" aria-label="Atlas path">
+      <a class="step-link" href="#introduction" data-step="0"><span class="p-num">00</span><span class="p-name">Intro</span></a>
       <a class="step-link" href="#ch-safety" data-step="1"><span class="p-num">01</span><span class="p-name">Safety</span></a>
       <a class="step-link" href="#ch-mouse" data-step="2"><span class="p-num">02</span><span class="p-name">Mouse</span></a>
       <a class="step-link" href="#ch-vaccine" data-step="3"><span class="p-num">03</span><span class="p-name">Vaccine</span></a>
-      <a class="step-link" href="#ch-model" data-step="4"><span class="p-num">04</span><span class="p-name">Model</span></a>
+      <a class="step-link" href="#ch-model" data-step="4"><span class="p-num">04</span><span class="p-name">Validation</span></a>
+      <a class="step-link" href="#ch-methods" data-step="5"><span class="p-num">05</span><span class="p-name">Methods</span></a>
+      <a class="step-link" href="#ch-conclusion" data-step="6"><span class="p-num">06</span><span class="p-name">Conclusion</span></a>
     </nav>
     <div class="top-actions">
+      <span class="top-pill" title="Conceptual in-silico study; not a wet-lab trial"><i></i>In silico</span>
       <button class="btn ghost sm" id="glossaryBtn" type="button">Glossary</button>
     </div>
   </div>
@@ -43,10 +47,11 @@
   <section class="hero wrap" id="hero">
     <div class="hero-copy reveal">
       <p class="eyebrow"><span class="sq"></span>GEP-NET &middot; CAR-NK &middot; cancer vaccine &middot; open data</p>
+      <p class="hero-flag"><i></i>Conceptual in-silico study &middot; not a wet-lab trial</p>
       <h1>Can we target a NET <span class="hl">safely</span>?</h1>
-      <p class="hero-lede">Three questions decide whether a surface target or a peptide vaccine can reach the clinic. Each step below is one question, one chart, one answer. Drag the model to start.</p>
+      <p class="hero-lede">Three questions decide whether a surface target or a peptide vaccine can reach the clinic. Every number here is a computational hypothesis from public data; each step is one question, one chart, one answer. Drag the model to start.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#ch-safety">Start the path
+        <a class="btn primary" href="#introduction">Start the path
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="btn ghost" href="#ch-vaccine" data-goto-scorer>Peptide scorer</a>
@@ -63,7 +68,72 @@
 
   <div class="wrap">
     <div class="hero-stats reveal" id="heroStats"></div>
+    <div class="disclaimer reveal" role="note">
+      <span class="disc-badge">In silico</span>
+      <p><b>Conceptual AI work, not a wet-lab trial.</b> Every number, ranking and structure on this page is a theoretical prediction computed from public data. None of it has been tested at the bench, and predictions may be wrong. Not medical advice; no patient data were used.</p>
+    </div>
   </div>
+
+  <!-- ===================================================== 00 INTRODUCTION -->
+  <section class="chapter wrap" id="introduction" data-step="0">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">00</div>
+      <div class="ch-titles">
+        <p class="kicker">Introduction &middot; why this atlas exists</p>
+        <h2>Two experimental therapies share one bottleneck: what the tumour shows the immune system.</h2>
+        <p class="ch-lede">Neuroendocrine tumours (NETs) are slow-growing cancers of hormone-making cells. Two experimental treatments depend on different things being visible on or inside the tumour cell. This atlas works out, from public data, which of those things are most likely to be worth testing.</p>
+      </div>
+    </header>
+
+    <div class="grid cols-2-1">
+      <div class="card prose-card reveal">
+        <p><b>CAR-NK cells and T-cell engagers need a surface protein.</b> They kill any cell that displays their target. The target must therefore be common on tumour cells and scarce on the nine vital organs a patient cannot spare: heart, lung, liver, kidney, brain, blood and aorta. Step 01 scores 28 candidate genes against <button class="term" data-term="gtex">GTEx</button> normal-tissue data and three human NET cohorts.</p>
+        <p><b>Cancer vaccines need a peptide.</b> Any protein inside the cell is cut into short peptides and displayed on <button class="term" data-term="hla">HLA</button> class I molecules. A vaccine works only if the peptide is actually presented, looks foreign to T cells, and binds the HLA types a patient carries. Step 03 scores every 8 to 11-residue window of seven NET antigens.</p>
+        <p><b>Between the two sits the mouse.</b> Most CAR and vaccine concepts are first tested in the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, which grows insulinomas in stages. Step 02 checks whether the mouse gene is switched on at the right time and whether the part of the protein the binder sees is the same as in humans.</p>
+        <div class="qlinks">
+          <a class="qlink" href="#ch-safety"><span class="q-num">01</span><span class="q-body"><b>Safety</b><span>Which surface target leaves healthy organs alone?</span></span></a>
+          <a class="qlink" href="#ch-mouse"><span class="q-num">02</span><span class="q-body"><b>Mouse</b><span>Will one binder work in human and mouse?</span></span></a>
+          <a class="qlink" href="#ch-vaccine"><span class="q-num">03</span><span class="q-body"><b>Vaccine</b><span>Which peptide should a vaccine show?</span></span></a>
+        </div>
+      </div>
+      <figure class="card figure-card reveal" id="figIslet">
+        <img src="img/islet_immunostaining.jpg" alt="Double immunostaining of a human pancreatic islet: insulin-producing beta cells in blue, glucagon-producing alpha cells in red" loading="lazy" width="1600" height="1200">
+        <figcaption><b>A human pancreatic islet.</b> Beta cells (insulin, blue) sit beside alpha and delta cells (glucagon, red). Well-differentiated neuroendocrine tumours keep this hormone-making programme, which is why granin proteins such as CHGA and SYP, and surface receptors such as SSTR2, mark both islets and tumours.
+        <span class="credit">Image: Afferent, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>. Downloaded and stored locally.</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="grid cols-2-1">
+      <figure class="card figure-card reveal">
+        <img src="img/net_chromogranin.jpg" alt="Chromogranin A immunostain of a well-differentiated neuroendocrine tumour, brown tumour nests in stroma" loading="lazy" width="1920" height="1280">
+        <figcaption><b>Chromogranin A immunostain.</b> Brown nests of a well-differentiated neuroendocrine tumour (gastric primary). CHGA is one of the seven antigens scored in step 03 and is a cytoplasmic granin, so its peptides reach T cells through MHC class I rather than through antibodies.
+        <span class="credit">Image: CoRus13, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Downloaded and stored locally.</span></figcaption>
+      </figure>
+      <figure class="card figure-card reveal">
+        <img src="img/net_synaptophysin.jpg" alt="Synaptophysin immunostain of a well-differentiated neuroendocrine tumour showing brown cytoplasmic staining" loading="lazy" width="1920" height="1280">
+        <figcaption><b>Synaptophysin immunostain.</b> Synaptophysin (SYP, brown) is the second granin marker in the panel. Both stains show the same diagnostic truth: the tumour is stuffed with granins, yet whether any of their peptides is actually presented on HLA is a prediction, not a stain.
+        <span class="credit">Image: CoRus13, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Downloaded and stored locally.</span></figcaption>
+      </figure>
+    </div>
+
+    <figure class="card chart-card reveal" id="cardSankey">
+      <figcaption class="chart-head">
+        <div><h3>From public data to three answers</h3><p class="chart-sub">source &rarr; analysis module &rarr; evidence produced &middot; schematic map: counts are written in the labels, ribbon widths balanced for legibility</p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoSankey" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoSankey" hidden>
+        <b>What it is:</b> a <button class="term" data-term="sankey">Sankey diagram</button> of the study. Left nodes are public data sources (cohort sample counts). Middle nodes are the three analysis modules. Right nodes are the results each module produces. <b>How to read it:</b> follow a ribbon from a data source to the module that uses it and on to the evidence it produces. The real counts sit in the node labels (samples, peptides, records); ribbon widths are balanced so that small sources stay visible.
+      </div>
+      <div class="plot plot-sankey" id="plotSankey"></div>
+    </figure>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerIntro"></p>
+      <a class="btn primary next" href="#ch-safety">Next: 01 Safety
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
 
   <!-- ===================================================== STEP 01 SAFETY -->
   <section class="chapter wrap" id="ch-safety" data-step="1">
@@ -424,8 +494,178 @@
       </figure>
     </div>
 
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardControls">
+        <figcaption class="chart-head">
+          <div><h3>Controls: does the score survive its own null?</h3><p class="chart-sub">bootstrap 95% CI on 2,000 resamples &middot; labels shuffled control &middot; Modal L4 job</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoControls" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoControls" hidden><b>What it is:</b> three versions of the same held-out test. <b>Real labels:</b> the shipped blend, with a 95% <button class="term" data-term="bootstrap">bootstrap</button> confidence interval from 2,000 resamples of the out-of-fold predictions. <b>Shuffled labels:</b> the identical LightGBM head retrained after randomly permuting the labels; a model that had learned real signal must fall back to chance (0.50). <b>Biophysics only:</b> eight chemistry features without the language model. <b>How to read it:</b> the control bar sitting at chance is the evidence that 0.7035 is not a leak or an artefact.</div>
+        <div class="plot" id="plotControls"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardCompCorr">
+        <figcaption class="chart-head">
+          <div><h3>What drives NET-EpiRank</h3><p class="chart-sub">correlation between the score components &middot; 1,442 SSTR2 windows</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoCompCorr" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoCompCorr" hidden><b>What it is:</b> the <button class="term" data-term="correlation">correlation matrix</button> of the four score ingredients across every SSTR2 window, computed in the Modal analysis job. <b>How to read it:</b> values near +1 mean two ingredients move together; near 0 means they carry different information. Presentation and HLA promiscuity correlate at 0.80 because both are built from MHCflurry affinities. The ESM-2 pTCR term is almost uncorrelated with both (-0.03, -0.04): it adds sequence-based immunogenicity information the binding models do not carry.</div>
+        <div class="plot" id="plotCompCorr"></div>
+      </figure>
+    </div>
+
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerModel"></p>
+      <a class="btn primary next" href="#ch-methods">Next: 05 Methods
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== 05 METHODS -->
+  <section class="chapter wrap" id="ch-methods" data-step="5">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">05</div>
+      <div class="ch-titles">
+        <p class="kicker">Methods &middot; what we did, and how it could fail</p>
+        <h2>Five steps from public files to a ranked hypothesis.</h2>
+        <p class="ch-lede">Everything here reproduces from GEO, GTEx, UniProt, the IEDB and AlphaFold. The pipeline and the robustness checks run as separate Modal jobs; each one is a single command.</p>
+      </div>
+    </header>
+
+    <div class="steps5 reveal" aria-label="Pipeline at a glance">
+      <div class="step5"><span class="s5n">1</span><b>Curate</b><span>GSE98894, GSE118014, GTEx v10, GSE73514, GSE73339, UniProt topology, AlphaFold model</span></div>
+      <div class="step5"><span class="s5n">2</span><b>Score</b><span>log2 normalisation, Therapeutic Window Score, 85% ortholog identity rule, SSTR2 loop identity</span></div>
+      <div class="step5"><span class="s5n">3</span><b>Enumerate</b><span>16,134 peptides (8 to 11-mers) from 7 antigens; MHCflurry 2.1.2 against 12 HLA supertypes</span></div>
+      <div class="step5"><span class="s5n">4</span><b>Model</b><span>ESM-2 650M embeddings plus two heads trained on 30,934 IEDB peptides; GroupKFold by 5-mer core</span></div>
+      <div class="step5"><span class="s5n">5</span><b>Serve</b><span>Static site and a FastAPI scorer on Modal that scales to zero; mirror on GitHub Pages</span></div>
+    </div>
+
+    <div class="grid cols-2-1">
+      <figure class="card chart-card reveal" id="cardIedb">
+        <figcaption class="chart-head">
+          <div><h3>How the training set was filtered</h3><p class="chart-sub">IEDB human MHC class-I T-cell assays &middot; 126,289 rows in &middot; 30,934 peptides out</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoIedb" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoIedb" hidden><b>What it is:</b> the filtering of the <button class="term" data-term="iedb">IEDB</button> training data as a Sankey diagram. Every assay row is an experiment (peptide, HLA allele, positive or negative T-cell response). <b>How to read it:</b> each ribbon is the rows that survived one filter: standard 8 to 11-mers only, majority vote per peptide-allele pair, then a single label per peptide with ties dropped. 38.4% of the final peptides are positive.</div>
+        <div class="plot plot-sankey2" id="plotSankeyIedb"></div>
+      </figure>
+      <div class="card prose-card reveal">
+        <h3>Compute ledger</h3>
+        <p class="lede-sm">Every number on this page came out of a named Modal job. Proof of concept means these jobs ran end to end, not that the biology is proven.</p>
+        <ul class="ledger">
+          <li><b>Pipeline A</b><span>expression and bridge artifacts</span><i>CPU</i></li>
+          <li><b>Pipeline B</b><span>ESM-2 head, out-of-fold predictions, bootstrap CI, label-shuffle control</span><i>L4 GPU</i></li>
+          <li><b>Pipeline C</b><span>MHCflurry presentation, NET-EpiRank, JSON build</span><i>CPU</i></li>
+          <li><b>Analysis</b><span>20,000 weight draws, leave-one-out, ECE, correlation matrix</span><i>CPU</i></li>
+          <li><b>Serving</b><span>FastAPI scorer and static app, 60 s scale-down</span><i>Modal</i></li>
+        </ul>
+        <p class="dr-note"><code>modal run modal_pipeline.py</code> &middot; <code>modal run modal_analysis.py</code> &middot; <code>modal deploy modal_serve.py</code></p>
+        <p class="dr-note">The mirror is static; the live scorer falls back to a client-side anchor model when the API is unreachable.</p>
+      </div>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardRobustFreq">
+        <figcaption class="chart-head">
+          <div><h3>Rank stability under weight uncertainty</h3><p class="chart-sub" id="robustSub">20,000 Dirichlet draws around 45 / 35 / 20 &middot; share of draws each peptide spends in the top 20</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoRobust" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoRobust" hidden><b>What it is:</b> the weights 45 / 35 / 20 are a design choice, so the Modal analysis job redraws them 20,000 times from a Dirichlet distribution centred on those values and recomputes the ranking of all 420 payload peptides. <b>How to read it:</b> a bar at 100% means the peptide stays in the top 20 under every draw. Bars near 50% are weight-sensitive. This is a sensitivity test of <button class="term" data-term="epirank">NET-EpiRank</button>, not a biological validation.</div>
+        <div class="plot" id="plotRobustFreq"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardRobustRank">
+        <figcaption class="chart-head">
+          <div><h3>Rank intervals for the same draws</h3><p class="chart-sub">dot = median rank, bar = 5th to 95th percentile across 20,000 draws</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoRobustRank" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoRobustRank" hidden><b>What it is:</b> for each of the 20 baseline top peptides, where it lands across the 20,000 weight draws. <b>How to read it:</b> a short bar near rank 1 means the position is robust to the weights; a long bar means the weight choice matters for that peptide.</div>
+        <div class="plot" id="plotRobustRank"></div>
+      </figure>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardLoo">
+        <figcaption class="chart-head">
+          <div><h3>What happens if one ingredient is removed</h3><p class="chart-sub">Spearman correlation with the full ranking &middot; top-20 overlap written on each bar</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoLoo" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoLoo" hidden><b>What it is:</b> the ranking recomputed with one ingredient dropped and the other two reweighted to sum to 100%. <b>How to read it:</b> a low correlation means that ingredient drives the order. The 20-overlap count says how many of the original top 20 survive.</div>
+        <div class="plot" id="plotLoo"></div>
+      </figure>
+      <div class="card prose-card reveal">
+        <h3>What could make this wrong</h3>
+        <ul class="limits">
+          <li><b>RNA is not protein.</b> Expression is transcript-level; surface protein density can differ from RNA.</li>
+          <li><b>Bulk tissue hides cells.</b> A vital-organ median can mask a small cell population that a CAR would still hit.</li>
+          <li><b>Predictions are not assays.</b> MHCflurry and ESM-2 are trained on public data; every peptide here still needs HLA-binding and T-cell testing.</li>
+          <li><b>Mouse array gaps.</b> NKG2D ligands are not on GPL6246 and were left blank, not imputed.</li>
+          <li><b>Choices were made.</b> The 45 / 35 / 20 weights and the 85% identity rule are design decisions; the charts on the left show how much they move the answer.</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerMethods"></p>
+      <a class="btn primary next" href="#ch-conclusion">Next: 06 Conclusion
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== 06 CONCLUSION -->
+  <section class="chapter wrap" id="ch-conclusion" data-step="6">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">06</div>
+      <div class="ch-titles">
+        <p class="kicker">Conclusion &middot; what the data support</p>
+        <h2>Three working answers, one honest caveat.</h2>
+        <p class="ch-lede">These are computational hypotheses ranked for the bench. None of them has been tested in a wet lab, and any of them could turn out to be wrong.</p>
+      </div>
+    </header>
+
+    <div class="concl-grid reveal">
+      <article class="card concl-card">
+        <span class="concl-n">01 &middot; Safety</span>
+        <h3>CDH17 is the cleanest window in PanNET</h3>
+        <p>Only <b>5 of 28</b> candidate genes stay under 2.5 log2 in all nine vital organs. CDH17 leads the PanNET window (score 67.5 of 100, 65% of tumours positive, highest vital-organ read 0.39), and the ranking replicates in an independent 33-tumour cohort (Spearman 0.73).</p>
+        <a class="qlink-inline" href="#ch-safety">Open the safety charts &rarr;</a>
+      </article>
+      <article class="card concl-card">
+        <span class="concl-n">02 &middot; Mouse</span>
+        <h3>7 of 16 CAR targets can share one binder</h3>
+        <p>Seven targets pass both tests: at least 85% ectodomain identity and switched on in RIP1-Tag2 insulinomas. SSTR2 is the instructive exception: its whole ectodomain is 84.0% identical, but the loops ECL1 and ECL2 are <b>100%</b> identical, so a loop-directed scFv is the route to a cross-species reagent.</p>
+        <a class="qlink-inline" href="#ch-mouse">Open the bridge charts &rarr;</a>
+      </article>
+      <article class="card concl-card">
+        <span class="concl-n">03 &middot; Vaccine</span>
+        <h3>Top peptides are ranked, not validated</h3>
+        <p>The strongest overall peptide is KANPPAVTF from CDH17 (NET-EpiRank 82.3; HLA-C*07:02 at 36 nM). The best SSTR2 peptide is GRSSCTINW from ECL2 (73.1; 100% identical in mouse). The model behind these numbers reaches an out-of-fold AUROC of <b>0.7035</b>; a shuffled-label control falls to chance.</p>
+        <a class="qlink-inline" href="#ch-vaccine">Open the vaccine charts &rarr;</a>
+      </article>
+    </div>
+
+    <div class="grid cols-1-1">
+      <div class="card prose-card reveal">
+        <h3>What would falsify each claim</h3>
+        <ul class="limits">
+          <li><b>Safety:</b> immunohistochemistry or surface proteomics showing CDH17 on a vital organ would close its window.</li>
+          <li><b>Mouse:</b> an ECL1 or ECL2-directed scFv that fails to stain mouse insulinoma would break the loop route.</li>
+          <li><b>Vaccine:</b> ELISpot or multimer staining showing no T-cell response to the top peptides would demote the model.</li>
+          <li><b>Score weights:</b> a different 45 / 35 / 20 split that reshuffles the top 20 would show the ranking is a design artefact; the robustness charts say it does not.</li>
+        </ul>
+      </div>
+      <div class="card prose-card reveal final-note">
+        <h3>Status of this work</h3>
+        <p>NET-ImmunoAtlas is a <b>conceptual, AI-driven in-silico study</b>. Every result is a prediction computed from public data. None of it has been tested in a wet lab, and any part of it could be wrong.</p>
+        <p>Use it to choose what to test next, not to decide what is true.</p>
+        <p class="dr-note">This site is not a medical device and offers no clinical guidance. No patient data were used; all cohorts are public.</p>
+      </div>
+    </div>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerConclusion"></p>
       <a class="btn ghost next" href="#hero">Back to the top</a>
     </footer>
   </section>
@@ -433,20 +673,50 @@
 
 <footer class="site-footer" id="siteFooter">
   <div class="wrap">
+    <div class="sf-top">
+      <div class="sf-brandcol">
+        <div class="sf-brandrow">
+          <svg class="sf-mark" width="34" height="34" viewBox="0 0 26 26" aria-hidden="true">
+            <rect x="1" y="1" width="24" height="24" rx="7" fill="#FFFFFF"/>
+            <circle cx="9" cy="13" r="3.4" fill="#2E5BFF"/>
+            <circle cx="17.5" cy="8.5" r="2.1" fill="#0F9D8C"/>
+            <circle cx="17.5" cy="17.5" r="2.1" fill="#E19000"/>
+          </svg>
+          <div>
+            <p class="sf-brand">NET-ImmunoAtlas</p>
+            <p class="sf-tag">A computational immuno-oncology atlas for neuroendocrine tumours</p>
+          </div>
+        </div>
+        <p class="sf-disc"><b>Conceptual in-silico study.</b> Not a wet-lab trial. Predictions may be wrong. No patient data; not medical advice.</p>
+      </div>
+      <div class="sf-cite">
+        <p class="sf-label">Cite this work</p>
+        <p class="cite-text" id="citeText">Abdelaal AZ. NET-ImmunoAtlas: a computational atlas of neuroendocrine tumour surface targets, RIP1-Tag2 translation and SSTR2 peptide immunogenicity (v2.1, in silico). 2026. github.com/DrGM87/net-immunoatlas</p>
+        <button class="btn ghost sm sf-copy" id="citeCopy" type="button">Copy citation</button>
+      </div>
+    </div>
+
     <div class="sf-grid">
       <div class="sf-col">
-        <p class="sf-brand">NET-ImmunoAtlas</p>
-        <p class="sf-line">Surfaceome safety, the RIP1-Tag2 bridge, and SSTR2 immunogenicity in one teaching atlas. No login, no database, idle cost zero.</p>
-      </div>
-      <div class="sf-col">
-        <p class="sf-label">Data</p>
+        <p class="sf-label">Data &amp; provenance</p>
         <ul>
           <li>GSE98894: 212 GEP-NET (PanNET 113, siNET 81, rNET 18)</li>
-          <li>GSE118014: 33 PanNET replication</li>
-          <li>GTEx v10: 68 normal tissues (9 vital)</li>
-          <li>GSE73514: RIP1-Tag2, five stages</li>
-          <li>IEDB: 30,934 T-cell peptides</li>
-          <li>AlphaFold DB: AF-P30874-F1</li>
+          <li>GSE118014: 33 PanNET replication cohort</li>
+          <li>GTEx v10: 68 normal tissues, 9 vital organs</li>
+          <li>GSE73514: RIP1-Tag2, five stages (22 mice)</li>
+          <li>GSE73339: 29 human PanNET primary vs metastasis</li>
+          <li>IEDB: 126,289 class-I assays &rarr; 30,934 peptides</li>
+          <li>UniProt topology &middot; AlphaFold DB AF-P30874-F1</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <p class="sf-label">Pipeline &amp; compute</p>
+        <ul>
+          <li>Modal jobs: pipeline A/B/C, analysis, serve</li>
+          <li>ESM-2 650M + PCA-LightGBM + MLP blend</li>
+          <li>MHCflurry 2.1.2 presentation, 12 HLA supertypes</li>
+          <li>GroupKFold by central 5-mer &middot; 2,000-sample bootstrap</li>
+          <li>20,000-draw weight sensitivity &middot; label-shuffle control</li>
         </ul>
       </div>
       <div class="sf-col">
@@ -454,15 +724,23 @@
         <ul>
           <li><a href="https://github.com/DrGM87/net-immunoatlas" rel="noopener">GitHub repository</a></li>
           <li><a href="https://drgm87.github.io/net-immunoatlas/" rel="noopener">Static mirror</a></li>
-          <li><a href="/api/docs">Scoring API docs</a></li>
+          <li><a href="/api/docs">Scoring API (OpenAPI)</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98894" rel="noopener">GSE98894 on GEO</a></li>
+          <li><a href="https://gtexportal.org/" rel="noopener">GTEx portal</a></li>
+          <li><a href="https://www.iedb.org/" rel="noopener">IEDB</a></li>
         </ul>
       </div>
       <div class="sf-col">
-        <p class="sf-label">Author</p>
+        <p class="sf-label">Author &amp; licence</p>
         <p class="sf-line">A. Z. Abdelaal, MBBCh, PGD<br>github.com/DrGM87</p>
+        <p class="sf-line sf-lic">Code and generated artifacts: MIT-style research use. Public data remain under the terms of NCBI GEO, GTEx, UniProtKB and NIH IEDB.</p>
+        <p class="sf-line sf-lic">Photographs: Wikimedia Commons, CC BY-SA (credited at each figure).</p>
       </div>
     </div>
-    <p class="sf-fine">Research and teaching tool. Not medical advice; no patient data; predictions are hypotheses for the bench.</p>
+
+    <div class="sf-colophon">
+      <span>NET-ImmunoAtlas v2.1</span><span>three.js r147 &middot; Plotly 2.35.2</span><span>Space Grotesk &middot; DM Sans &middot; IBM Plex Mono</span><span>Static first, scale to zero</span>
+    </div>
   </div>
 </footer>
 

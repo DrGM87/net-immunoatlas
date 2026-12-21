@@ -98,6 +98,23 @@ def gate_json_integrity(g: Gates):
     g.check("epirank: SSTR2 peptides carry 12-allele affinities", with12 == len(s2) and with12 > 0, f"{with12}/{len(s2)}")
     g.check("epirank: out-of-fold ROC-AUC >= 0.68", auroc is not None and auroc >= 0.68, f"AUROC={auroc}")
     g.check("epirank: zero NaN/Infinity", not has_bad_number(epi))
+    val = epi.get("validation", {})
+    ci = val.get("auroc_ci95")
+    g.check("epirank: bootstrap 95% CI brackets the AUROC",
+            isinstance(ci, list) and len(ci) == 2 and ci[0] < auroc < ci[1],
+            f"ci={ci} auroc={auroc}")
+    perm_v = val.get("auroc_label_permutation")
+    g.check("epirank: shuffled-label control sits at chance", perm_v is not None and 0.45 <= float(perm_v) <= 0.55, f"perm_auroc={perm_v}")
+
+    # ---- analysis robustness artifact (Modal analysis job)
+    rob = json.loads((DATA / "analysis_robustness.json").read_text(encoding="utf-8"))
+    mc = rob.get("monte_carlo", {})
+    g.check("analysis: 20,000 weight draws", mc.get("n_draws") == 20000, f"n={mc.get('n_draws')}")
+    g.check("analysis: top-20 stability list", isinstance(mc.get("top20"), list) and len(mc["top20"]) == 20, f"n={len(mc.get('top20', []))}")
+    g.check("analysis: leave-one-out for 3 ingredients", len(rob.get("leave_one_out", {})) == 3)
+    g.check("analysis: ECE in range", 0.0 < float(rob.get("calibration_ece", 0)) < 0.25, f"ece={rob.get('calibration_ece')}")
+    g.check("analysis: 4x4 component correlation", len(rob.get("component_corr", {}).get("matrix", [])) == 4)
+    g.check("analysis: zero NaN/Infinity", not has_bad_number(rob))
 
     # ---- AlphaFold fold bundle (C-alpha coordinates for the 3D view)
     fold_txt = (DATA / "sstr2_fold.js").read_text(encoding="utf-8")
@@ -157,6 +174,18 @@ def gate_html_assets(g: Gates):
         g.check(f"html: references {asset}", asset in html)
         g.check(f"asset exists: {asset}", (WEB / asset).exists())
     g.check("html: title present", "NET-ImmunoAtlas" in html)
+    # locally stored, credited figures (no hot-linking)
+    for img in ("img/islet_immunostaining.jpg", "img/net_chromogranin.jpg", "img/net_synaptophysin.jpg"):
+        fp = WEB / img
+        g.check(f"figure exists: {img}", fp.exists() and fp.stat().st_size > 50_000,
+                f"bytes={fp.stat().st_size if fp.exists() else 0}")
+        g.check(f"html: references {img}", img in html)
+    g.check("html: no hot-linked figure urls", "upload.wikimedia.org" not in html and "thumb.wikimedia.org" not in html)
+    credits = json.loads((DATA / "image_credits.json").read_text(encoding="utf-8"))
+    g.check("figures: 3 credits with licence and source",
+            len(credits) == 3 and all(c.get("license") and c.get("source") and c.get("license_url") for c in credits),
+            f"n={len(credits)}")
+    g.check("html: conceptual-study disclaimer present", "not a wet-lab trial" in html.lower())
     g.check("html: blind-safe author pill", ("A. Z. Abdelaal, MBBCh, PGD" in html) and ("github.com/DrGM87" in html))
 
 

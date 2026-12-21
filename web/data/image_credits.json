@@ -1,0 +1,35 @@
+[
+ {
+  "file": "net_chromogranin.jpg",
+  "title": "File:Gastric neuroendocrine tumor (chromogranin), intermed. mag.jpg",
+  "author": "CoRus13",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gastric_neuroendocrine_tumor_(chromogranin),_intermed._mag.jpg",
+  "description": "Gastric well-differentiated neuroendocrine tumor - chromogranin immunostain.",
+  "width": 1600,
+  "height": 1067
+ },
+ {
+  "file": "net_synaptophysin.jpg",
+  "title": "File:Gastric neuroendocrine tumor - synaptophysin, intermed. mag.jpg",
+  "author": "CoRus13",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gastric_neuroendocrine_tumor_-_synaptophysin,_intermed._mag.jpg",
+  "description": "Gastric well-differentiated neuroendocrine tumor - synaptophysin immunostain.",
+  "width": 1600,
+  "height": 1067
+ },
+ {
+  "file": "islet_immunostaining.jpg",
+  "title": "File:Human pancreatic islet.jpg",
+  "author": "Afferent",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Human_pancreatic_islet.jpg",
+  "description": "Visualised using double immunostaining\nColours: red = glucagon antibody, blue = insulin antibody\n\nGenerated in Laboratory of nervous system development, FSBI Human Morphology SRI RAMS, Moscow",
+  "width": 1600,
+  "height": 1200
+ }
+]

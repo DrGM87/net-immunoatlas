@@ -6,14 +6,19 @@ Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 
 - Live app (GitHub Pages static mirror): https://drgm87.github.io/net-immunoatlas/
 - Serverless API + app: the Modal endpoint printed by `modal deploy modal_serve.py` (append `/api/docs` for the OpenAPI console)
-- Previews: `web/preview.png` (hero), `web/preview_safety.png`, `web/preview_mouse.png`, `web/preview_vaccine.png`, `web/preview_scorer.png`, `web/preview_model.png`
+- Previews: `web/preview.png`, `preview_intro.png`, `preview_sankey.png`, `preview_safety.png`, `preview_mouse.png`, `preview_vaccine.png`, `preview_scorer.png`, `preview_model.png`, `preview_controls.png`, `preview_methods.png`, `preview_conclusion.png`, `preview_footer.png`
 
-A login-free, zero-database **visual atlas** built on public human and murine neuroendocrine tumour data. The interface is one linear path of four numbered steps. Each step is one question, answered by interactive charts, a 3D scene and a one-line verdict:
+> **Conceptual AI work, not a wet-lab trial.** Every number, ranking and structure in this atlas is a theoretical prediction computed from public data. Nothing has been tested at the bench, and predictions may be wrong. Not medical advice; no patient data were used.
 
-1. **Safety** - which surface antigens open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.
-2. **Mouse** - how RIP1-Tag2 stage expression maps onto human PanNET and which human targets share identical extracellular loops with their mouse orthologs.
-3. **Vaccine** - which NET antigen peptides are predicted to be presented by MHC class I and to look foreign to T-cell receptors (NET-EpiRank).
-4. **Model** - how the ESM-2 immunogenicity head was trained and tested (ROC, precision-recall, calibration, held-out folds, ablations).
+A login-free, zero-database **visual atlas** built on public human and murine neuroendocrine tumour data. The interface is one linear path of seven numbered chapters. Each chapter is one question, answered by interactive charts, a 3D scene and a one-line verdict:
+
+- **00 Introduction** - why the atlas exists, credited histology figures, and an overview Sankey diagram of the whole study.
+- **01 Safety** - which surface antigens open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.
+- **02 Mouse** - how RIP1-Tag2 stage expression maps onto human PanNET and which human targets share identical extracellular loops with their mouse orthologs.
+- **03 Vaccine** - which NET antigen peptides are predicted to be presented by MHC class I and to look foreign to T-cell receptors (NET-EpiRank).
+- **04 Validation** - how the ESM-2 immunogenicity head was trained and tested: ROC, precision-recall, calibration, held-out folds, ablations, bootstrap CI, shuffled-label control, component correlation.
+- **05 Methods** - the pipeline at a glance, the IEDB training-set filter Sankey, the Modal compute ledger, weight-sensitivity and leave-one-out charts, and a list of ways the work could be wrong.
+- **06 Conclusion** - the three working answers, what would falsify each one, and the status disclaimer.
 
 ## Interface: a four-step visual path
 
@@ -25,6 +30,9 @@ A login-free, zero-database **visual atlas** built on public human and murine ne
 - **On-demand explanations**: every chart has a "?" button that opens a short "what it is / how to read it" note with clickable dashed glossary terms; a 39-term glossary drawer sits behind the Glossary button.
 - **Evidence drawers**: clicking any gene, bridge point, peptide, bar, heatmap cell or 3D residue opens a side card with an "In plain words" sentence and small bar breakdowns (cohort scores, organ expression, HLA affinities, covering peptides).
 - **Design system**: warm paper background with a dot grid, ink type, one signal blue plus semantic teal / amber / red / violet; Space Grotesk, DM Sans and IBM Plex Mono; frosted cards; scroll reveals; reduced-motion support; responsive down to 390 px.
+- **Header and footer**: masthead with "Computational immuno-oncology - in silico" caption, an amber "In silico" pill, a 7-step path bar; a colophon footer with data provenance, compute ledger, links, a copyable citation and the conceptual-study disclaimer.
+- **Figures with local copies**: three Wikimedia Commons photographs (human pancreatic islet double immunostain, chromogranin A and synaptophysin NET immunostains) are downloaded into `web/img/` with licence and author in `web/data/image_credits.json`. Nothing is hot-linked.
+- **Disclaimer placement**: hero flag, a full-width band under the hero, chapter 06 status card, scorer note and footer.
 
 ## The three views
 
@@ -79,21 +87,36 @@ A login-free, zero-database **visual atlas** built on public human and murine ne
 | MLP head OOF AUROC | 0.6855 |
 | Biophysical-only baseline AUROC | 0.5876 |
 | Training peptides (IEDB) | 30,934 (11,883 positive, 38.4%) |
+| Bootstrap 95% CI on blend AUROC (2,000 resamples) | **0.6976 to 0.7091** |
+| Shuffled-label control, same LightGBM head | **0.5068** (chance) |
+| Expected calibration error (10 bins) | 0.0744 |
+
+## Proof-of-concept compute (Modal)
+
+Three real compute runs back the page. None of them is a biological experiment; all are reproducible with one command.
+
+1. **`modal_pipeline.py --steps B,C`** (L4 GPU + CPU): trained the ESM-2 head on 30,934 IEDB peptides (out-of-fold AUROC 0.7035), saved the out-of-fold predictions (`epirank_oof.parquet`), bootstrapped the AUROC (2,000 resamples, 95% CI 0.6976 to 0.7091), retrained the identical LightGBM head on shuffled labels (control AUROC 0.5068) and rescored 16,134 candidate peptides with MHCflurry 2.1.2.
+2. **`modal_analysis.py`** (CPU, 1.1 s): 20,000 Dirichlet weight draws around 45 / 35 / 20 recompute NET-EpiRank for all 420 payload peptides; reports top-20 membership frequency, rank intervals, leave-one-component-out correlations, expected calibration error and the component correlation matrix. Artifact: `analysis_robustness.json`.
+3. **`modal_serve.py`**: FastAPI app serving the static site plus `POST /api/score-peptide` (exact lookup for library peptides, anchor + chemistry fallback otherwise), 60 s scale-down.
+
+Google Colab is not needed: the GPU training fits a Modal L4 job and the analysis is a 1-second CPU job, both already wired.
 
 ## Repository layout
 
 ```text
 net-immunoatlas/
-├── modal_pipeline.py        # Function A (CPU expression + bridge), B (L4 ESM-2 head), C (MHCflurry)
+├── modal_pipeline.py        # Function A (CPU expression + bridge), B (L4 ESM-2 head + CI + control), C (MHCflurry)
+├── modal_analysis.py        # robustness job: weight Monte-Carlo, leave-one-out, ECE, component correlation
 ├── modal_serve.py           # FastAPI static app + POST /api/score-peptide on modal.run
 ├── build_local_fallback.py  # writes web/data/bundle.js for offline / GitHub Pages use
 ├── verify_build.py          # automated QA gate (JSON schema, blind-CV grep, JS syntax, optional live URL)
 ├── README.md
 └── web/
-    ├── index.html           # four-step path: hero, 01 safety, 02 mouse, 03 vaccine, 04 model
-    ├── styles.css           # design system v2 (paper, ink, signal blue; Space Grotesk / DM Sans / IBM Plex Mono)
-    ├── app.js               # Plotly charts, drawers, glossary, live scorer, scroll-spy
+    ├── index.html           # seven-step path: hero, 00 intro, 01 safety, 02 mouse, 03 vaccine, 04 validation, 05 methods, 06 conclusion
+    ├── styles.css           # design system v3 (paper, ink, signal blue; Space Grotesk / DM Sans / IBM Plex Mono)
+    ├── app.js               # Plotly charts (incl. two Sankeys), drawers, glossary, live scorer, scroll-spy
     ├── scenes3d.js          # three.js scenes: SSTR2 fold viewer + 3D gene window
+    ├── img/                 # downloaded, credited photographs (no hot-linking)
     ├── vendor/
     │   ├── plotly-2.35.2.min.js
     │   ├── three.min.js     # three.js r147 (classic build)
@@ -102,10 +125,18 @@ net-immunoatlas/
         ├── surfaceome_safety.json
         ├── riptag2_bridge.json
         ├── sstr2_epirank.json
-        ├── bundle.js        # offline bundle of the three JSON files
+        ├── analysis_robustness.json  # from modal_analysis.py
+        ├── image_credits.json        # author, licence and source per photograph
+        ├── bundle.js        # offline bundle of the JSON files
         ├── sstr2_af.pdb     # AlphaFold DB AF-P30874-F1 model v6 (source of the C-alpha coordinates)
         └── sstr2_fold.js    # 369 C-alpha positions + pLDDT for the 3D viewer
 ```
+
+### Figure credits
+
+- `web/img/islet_immunostaining.jpg` - "Human pancreatic islet", Afferent, Wikimedia Commons, CC BY-SA 3.0.
+- `web/img/net_chromogranin.jpg` - "Gastric neuroendocrine tumor (chromogranin), intermed. mag", CoRus13, Wikimedia Commons, CC BY-SA 4.0.
+- `web/img/net_synaptophysin.jpg` - "Gastric neuroendocrine tumor - synaptophysin, intermed. mag", CoRus13, Wikimedia Commons, CC BY-SA 4.0.
 
 ## Reproduce
 
@@ -118,6 +149,11 @@ modal run modal_pipeline.py
 modal volume get net-immunoatlas-vol surfaceome_safety.json web/data/surfaceome_safety.json --force
 modal volume get net-immunoatlas-vol riptag2_bridge.json web/data/riptag2_bridge.json --force
 modal volume get net-immunoatlas-vol sstr2_epirank.json web/data/sstr2_epirank.json --force
+
+# 2b. Robustness job (reads the volume, writes analysis_robustness.json)
+modal run modal_analysis.py
+modal volume get net-immunoatlas-vol analysis_robustness.json web/data/analysis_robustness.json --force
+
 python build_local_fallback.py
 
 # 3. QA gate
@@ -136,7 +172,9 @@ Local preview without a server: open `web/index.html` (uses `data/bundle.js`). L
 
 1. `surfaceome_safety.json`: 28 genes, PanNET n >= 110, siNET n >= 70, GSE118014 n == 33, >= 15 GTEx tissues, zero NaN/Infinity.
 2. `riptag2_bridge.json`: 28 human-mouse pairs, all 5 stages per gene, SSTR2 ECL1 and ECL2 identity == 100.0%, zero NaN/Infinity.
-3. `sstr2_epirank.json`: >= 100 scored SSTR2 peptides, 12 HLA supertypes, 369-residue topology map, 12-allele affinities on every SSTR2 peptide, out-of-fold ROC-AUC >= 0.68, zero NaN/Infinity.
+3. `sstr2_epirank.json`: >= 100 scored SSTR2 peptides, 12 HLA supertypes, 369-residue topology map, 12-allele affinities on every SSTR2 peptide, out-of-fold ROC-AUC >= 0.68, bootstrap CI brackets the AUROC, shuffled-label control within 0.45 to 0.55, zero NaN/Infinity.
+3b. `analysis_robustness.json`: 20,000 weight draws, 20-peptide stability list, leave-one-out for 3 ingredients, ECE in range, 4x4 component correlation, zero NaN/Infinity.
+3c. figures: three locally stored JPEGs (> 50 KB each) referenced by the HTML, no hot-linked Wikimedia URLs, three credits with licence and source, and the conceptual-study disclaimer present in the HTML.
 4. Blind screening: zero case-insensitive matches for the first name or the personal domain in any project text file; zero em or en dashes in prose and code; the author line present.
 5. `node --check web/app.js` and `web/scenes3d.js`, fold bundle sanity (369 C-alpha positions + pLDDT), Python compile of both Modal modules.
 6. HTML references and asset presence (Plotly, three.js, OrbitControls, scenes3d.js, sstr2_fold.js, bundle.js).

@@ -141,6 +141,9 @@
     { key: 'epirank', term: 'NET-EpiRank', text: 'This atlas priority score, 0 to 100: 45% presentation + 35% ESM-2 T-cell probability + 20% HLA promiscuity. High means likely presented, likely immunogenic and likely to cover many HLA types.' },
     { key: 'ptcr', term: 'ESM-2 pTCR', text: 'Probability (0 to 1) from the peptide-immunogenicity model that the peptide would trigger a human T-cell response, given its sequence alone. Not an HLA-specific binding score.' },
     { key: 'bulge', term: 'TCR-facing bulge (P4 to P(L-1))', text: 'The central residues that stick out of the HLA groove and are touched by the T-cell receptor. The model keeps a separate mean embedding of them.' },
+    { key: 'sankey', term: 'Sankey diagram', text: 'A flow diagram in which the width of each ribbon is proportional to a quantity moving from one stage to the next. Used here to show how samples and peptides flow from data sources into results.' },
+    { key: 'correlation', term: 'Correlation (r)', text: 'A number between -1 and +1 describing how two variables move together. Here it is Pearson r between score components: near +1 means the two ingredients carry the same information.' },
+    { key: 'bootstrap', term: 'Bootstrap confidence interval', text: 'Resample the measured items with replacement many times (2,000 here) and recompute the statistic; the middle 95% of those recomputations is the interval. It shows how much the headline number could move with a different sample of peptides.' },
     { key: 'anchor', term: 'Anchor residue (P2 and P9)', text: 'The residues at the second and last position that slot into pockets of the HLA molecule. Different HLA types prefer different anchors; the fallback scorer uses training-data anchor frequencies.' }
   ];
 
@@ -969,6 +972,244 @@
     });
   }
 
+  // ------------------------------------------------------------------ introduction: overview Sankey
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function buildIntro() {
+    var nodes = [
+      { name: 'GSE98894 · 212 NET', c: C.blue },
+      { name: 'GSE118014 · 33 PanNET', c: C.blue },
+      { name: 'GTEx v10 · 68 tissues', c: C.teal },
+      { name: 'RT2 + human · 51 samples', c: C.violet },
+      { name: 'UniProt · 56 topologies', c: C.amber },
+      { name: 'IEDB · 30,934 peptides', c: C.sky },
+      { name: 'MHCflurry · 12 HLA', c: C.sky },
+      { name: 'Safety screen', c: C.blue },
+      { name: 'Mouse bridge', c: C.violet },
+      { name: 'Immunogenicity model', c: C.sky },
+      { name: 'Peptide scoring', c: C.sky },
+      { name: '5 clean vital windows', c: C.teal },
+      { name: '7 cross-reactive · loops 100%', c: C.violet },
+      { name: 'AUROC 0.7035', c: C.sky },
+      { name: '16,134 peptides scored', c: C.sky },
+      { name: '369-residue map', c: C.amber }
+    ];
+    // schematic: equal ribbon widths keep every source legible; real counts are in the labels
+    var links = [
+      [0, 7, 1], [1, 7, 1], [2, 7, 1], [4, 7, 1],
+      [3, 8, 1], [4, 8, 1],
+      [5, 9, 1], [9, 13, 1],
+      [9, 10, 1], [6, 10, 1],
+      [7, 11, 1], [8, 12, 1],
+      [10, 14, 1], [10, 15, 1]
+    ];
+    var trace = {
+      type: 'sankey', arrangement: 'snap',
+      node: {
+        label: nodes.map(function (n) { return n.name; }),
+        color: nodes.map(function (n) { return n.c; }),
+        pad: 14, thickness: 14,
+        line: { width: 0 },
+        hoverlabel: { bgcolor: '#14161A', font: { family: 'DM Sans, sans-serif', size: 12, color: '#fff' } }
+      },
+      link: {
+        source: links.map(function (l) { return l[0]; }),
+        target: links.map(function (l) { return l[1]; }),
+        value: links.map(function (l) { return l[2]; }),
+        color: links.map(function (l) { return hexA(nodes[l[0]].c, 0.22); }),
+        hovertemplate: '%{source.label} &rarr; %{target.label}<extra></extra>'
+      },
+      textfont: { family: 'DM Sans, system-ui, sans-serif', size: 12, color: '#14161A' }
+    };
+    var layout = baseLayout({
+      margin: { l: 8, r: 8, t: 8, b: 8 }, hovermode: 'closest',
+      font: { family: 'DM Sans, system-ui, sans-serif', size: 12, color: C.ink }
+    });
+    plot($('#plotSankey'), [trace], layout);
+    var ans = $('#answerIntro');
+    if (ans) ans.innerHTML = 'Four public sources in, three ranked answers out: <b>212 GEP-NET</b> and <b>33 PanNET</b> transcriptomes, <b>68</b> normal tissues, <b>51</b> mouse and human progression samples and <b>30,934</b> IEDB peptides. Everything downstream is computed from them; nothing is experimental.';
+  }
+
+  // ------------------------------------------------------------------ methods: IEDB Sankey, robustness, leave-one-out
+  function buildIedbSankey() {
+    var nodes = [
+      { name: 'IEDB assays · 126,289', c: '#64748B' },
+      { name: 'Clean 8-11mers · 74,323', c: C.blue },
+      { name: 'Majority-vote calls · 51,770', c: C.blue },
+      { name: 'Unique peptides · 30,934', c: C.sky },
+      { name: 'Positive 11,883 · negative 19,051', c: C.teal }
+    ];
+    var links = [[0, 1, 126289], [1, 2, 74323], [2, 3, 30934], [3, 4, 30934]];
+    var trace = {
+      type: 'sankey', arrangement: 'snap',
+      node: {
+        label: nodes.map(function (n) { return n.name; }),
+        color: nodes.map(function (n) { return n.c; }),
+        pad: 14, thickness: 14, line: { width: 0 }
+      },
+      link: {
+        source: links.map(function (l) { return l[0]; }),
+        target: links.map(function (l) { return l[1]; }),
+        value: links.map(function (l) { return l[2]; }),
+        color: links.map(function (l) { return hexA(nodes[l[0]].c, 0.24); }),
+        hovertemplate: '%{source.label} &rarr; %{target.label}<br>%{value} records<extra></extra>'
+      },
+      textfont: { family: 'DM Sans, system-ui, sans-serif', size: 12, color: '#14161A' }
+    };
+    plot($('#plotSankeyIedb'), [trace], baseLayout({ margin: { l: 6, r: 6, t: 8, b: 8 } }));
+  }
+
+  function buildRobustness() {
+    var mc = (D.rob && D.rob.monte_carlo) || null;
+    if (!mc || !mc.top20 || !mc.top20.length || !window.Plotly) return;
+    var top = mc.top20.slice(0, 15);
+    var rows = top.slice().reverse();
+    var labels = rows.map(function (r) { return r.peptide + ' \u00b7 ' + r.gene; });
+    // subtitle with the global numbers
+    var sub = $('#robustSub');
+    if (sub) {
+      sub.textContent = mc.n_draws.toLocaleString('en-US') + ' Dirichlet draws around 45 / 35 / 20 \u00b7 ranking correlation with shipped order: median \u03c1 ' + fmt(mc.spearman_p50, 3) + ' (5th to 95th: ' + fmt(mc.spearman_p05, 3) + ' to ' + fmt(mc.spearman_p95, 3) + ')';
+    }
+    var freqTrace = {
+      type: 'bar', orientation: 'h',
+      x: rows.map(function (r) { return r.top20_freq * 100; }),
+      y: labels,
+      marker: { color: rows.map(function (r) { return r.top20_freq >= 0.995 ? C.blue : (r.top20_freq >= 0.9 ? '#7C9BFF' : C.amber); }) },
+      text: rows.map(function (r) { return fmt(r.top20_freq * 100, 1) + '%'; }),
+      textposition: 'outside', textfont: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.ink2 }, cliponaxis: false,
+      hovertemplate: '<b>%{y}</b><br>in the top 20 in %{x:.1f}% of draws<extra></extra>'
+    };
+    plot($('#plotRobustFreq'), [freqTrace], baseLayout({
+      margin: { l: 124, r: 42, t: 6, b: 34 }, bargap: 0.34,
+      xaxis: axis({ title: { text: 'share of draws in the top 20 (%)', font: { size: 11, color: C.muted } }, range: [0, 114], fixedrange: true }),
+      yaxis: axis({ type: 'category', showgrid: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 9.4, color: C.ink2 }, fixedrange: true, showline: false })
+    }));
+    var rankTrace = {
+      type: 'scatter', mode: 'markers',
+      x: rows.map(function (r) { return r.rank_p50; }),
+      y: labels,
+      error_x: {
+        type: 'data', symmetric: false, thickness: 1.4, width: 3, color: hexA(C.blue, 0.55),
+        array: rows.map(function (r) { return Math.max(0, r.rank_p95 - r.rank_p50); }),
+        arrayminus: rows.map(function (r) { return Math.max(0, r.rank_p50 - r.rank_p05); })
+      },
+      marker: { size: 8, color: C.blue, line: { color: '#fff', width: 1 } },
+      customdata: rows.map(function (r) { return [r.rank_p05, r.rank_p95, r.epirank]; }),
+      hovertemplate: '<b>%{y}</b><br>median rank %{x:.0f} (5th to 95th: %{customdata[0]} to %{customdata[1]})<br>EpiRank %{customdata[2]:.1f}<extra></extra>'
+    };
+    var maxP95 = 0;
+    rows.forEach(function (r) { if (r.rank_p95 > maxP95) maxP95 = r.rank_p95; });
+    plot($('#plotRobustRank'), [rankTrace], baseLayout({
+      margin: { l: 124, r: 24, t: 6, b: 34 },
+      xaxis: axis({ title: { text: 'rank among 420 payload peptides (1 = best)', font: { size: 11, color: C.muted } }, range: [0, Math.max(20, maxP95 + 3)], fixedrange: true }),
+      yaxis: axis({ type: 'category', categoryorder: 'array', categoryarray: labels, showgrid: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 9.4, color: C.ink2 }, fixedrange: true, showline: false })
+    }));
+  }
+
+  function buildLoo() {
+    var loo = (D.rob && D.rob.leave_one_out) || null;
+    if (!loo || !window.Plotly) return;
+    var defs = [
+      { k: 'presentation', n: 'without presentation', c: C.teal },
+      { k: 'pTCR', n: 'without ESM-2 pTCR', c: C.amber },
+      { k: 'promiscuity', n: 'without HLA promiscuity', c: C.violet }
+    ];
+    var rows = defs.filter(function (d) { return loo[d.k]; }).map(function (d) {
+      return { n: d.n, v: loo[d.k].spearman_vs_full, ov: loo[d.k].top20_overlap, c: d.c };
+    }).reverse();
+    var trace = {
+      type: 'bar', orientation: 'h',
+      x: rows.map(function (r) { return r.v; }),
+      y: rows.map(function (r) { return r.n; }),
+      marker: { color: rows.map(function (r) { return r.v >= 0.9 ? C.teal : (r.v >= 0.6 ? C.blue : C.amber); }) },
+      text: rows.map(function (r) { return '\u03c1 ' + fmt(r.v, 3) + ' \u00b7 ' + r.ov + '/20 kept'; }),
+      textposition: 'outside', textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 }, cliponaxis: false,
+      hovertemplate: '<b>%{y}</b><br>Spearman with full ranking %{x:.3f}<extra></extra>'
+    };
+    plot($('#plotLoo'), [trace], baseLayout({
+      margin: { l: 168, r: 150, t: 8, b: 34 }, bargap: 0.45,
+      xaxis: axis({ title: { text: 'Spearman correlation with the full ranking', font: { size: 11, color: C.muted } }, range: [0, 1.55], fixedrange: true, tickvals: [0, 0.2, 0.4, 0.6, 0.8, 1.0] }),
+      yaxis: axis({ type: 'category', showgrid: false, tickfont: { family: 'DM Sans, sans-serif', size: 11.5, color: C.ink2 }, fixedrange: true, showline: false })
+    }));
+  }
+
+  function renderControls() {
+    var v = D.epi.validation || {};
+    var ci = v.auroc_ci95 || null;
+    var perm = num(v.auroc_label_permutation);
+    var el = $('#plotControls'); if (!el || !window.Plotly) return;
+    var rows = [
+      { n: 'Biophysics only (8 features)', v: v.auroc_biophysical_only, c: C.slate, err: null },
+      { n: 'Shuffled-label control', v: perm === null ? 0.5 : perm, c: '#B9BFCB', err: null },
+      { n: 'Blend, real labels (shipped)', v: v.auroc, c: C.blue, err: ci ? [v.auroc - ci[0], ci[1] - v.auroc] : null }
+    ].reverse();
+    var trace = {
+      type: 'bar', orientation: 'h',
+      x: rows.map(function (r) { return r.v; }),
+      y: rows.map(function (r) { return r.n; }),
+      marker: { color: rows.map(function (r) { return r.c; }) },
+      error_x: {
+        type: 'data', color: C.ink, thickness: 1.6, width: 6,
+        array: rows.map(function (r) { return r.err ? r.err[1] : 0; }),
+        arrayminus: rows.map(function (r) { return r.err ? r.err[0] : 0; })
+      },
+      text: rows.map(function (r) {
+        if (r.err) return fmt(r.v, 4) + '  [' + fmt(v.auroc_ci95[0], 4) + ', ' + fmt(v.auroc_ci95[1], 4) + ']';
+        return fmt(r.v, 4);
+      }),
+      textposition: 'outside', textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink }, cliponaxis: false,
+      hovertemplate: '<b>%{y}</b><br>AUROC %{x:.4f}<extra></extra>'
+    };
+    plot(el, [trace], baseLayout({
+      margin: { l: 190, r: 26, t: 28, b: 34 }, bargap: 0.42,
+      xaxis: axis({ title: { text: 'AUROC on the same held-out peptides', font: { size: 11, color: C.muted } }, range: [0.4, 0.87], fixedrange: true }),
+      yaxis: axis({ type: 'category', showgrid: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 }, fixedrange: true, showline: false }),
+      shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: 0.5, x1: 0.5, y0: 0, y1: 1, line: { color: C.faint, width: 1.2, dash: 'dash' } }],
+      annotations: [{ x: 0.5, y: 1.015, xref: 'x', yref: 'paper', yanchor: 'bottom', text: 'chance 0.50', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.muted } }]
+    }));
+  }
+
+  function renderCompCorr() {
+    var cc = D.rob && D.rob.component_corr;
+    var el = $('#plotCompCorr'); if (!cc || !el || !window.Plotly) return;
+    var short = cc.labels.map(function (l) { return l.replace('Presentation term', 'Presentation').replace('HLA promiscuity', 'Promiscuity').replace('ESM-2 pTCR', 'pTCR'); });
+    var z = cc.matrix;
+    var txt = z.map(function (row) { return row.map(function (v) { return v.toFixed(2); }); });
+    var trace = {
+      type: 'heatmap', z: z, x: short, y: short, text: txt, texttemplate: '%{text}',
+      textfont: { family: 'IBM Plex Mono, monospace', size: 10.5, color: '#14161A' },
+      colorscale: [[0, C.red], [0.35, '#F2B8B0'], [0.5, '#F5F4EF'], [0.65, '#B8C7FF'], [1, C.blue]],
+      zmin: -1, zmax: 1, xgap: 3, ygap: 3, hoverongaps: false,
+      colorbar: { title: { text: 'r', font: { size: 10, color: C.muted } }, thickness: 9, len: 0.7, tickfont: { family: 'IBM Plex Mono, monospace', size: 9, color: C.muted }, outlinewidth: 0 },
+      hovertemplate: '%{y} vs %{x}<br>r = %{z:.3f}<extra></extra>'
+    };
+    plot(el, [trace], baseLayout({
+      margin: { l: 96, r: 12, t: 8, b: 52 },
+      xaxis: axis({ tickangle: 0, tickfont: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.muted }, fixedrange: true, showgrid: false, side: 'bottom' }),
+      yaxis: axis({ type: 'category', autorange: 'reversed', showgrid: false, tickfont: { family: 'IBM Plex Mono, monospace', size: 9.8, color: C.ink2 }, fixedrange: true, showline: false })
+    }));
+  }
+
+  function buildMethods() {
+    buildIedbSankey();
+    buildRobustness();
+    buildLoo();
+    var rob = D.rob || {};
+    var mc = rob.monte_carlo || null;
+    var loo = rob.leave_one_out || {};
+    var ans = $('#answerMethods');
+    if (ans && mc) {
+      var drops = Object.keys(loo).map(function (k) { return { k: k, s: loo[k].spearman_vs_full }; }).sort(function (a, b) { return a.s - b.s; })[0];
+      var weakest = drops ? drops.k : 'n/a';
+      ans.innerHTML = 'On Modal the shipped ranking survives its own sensitivity test: over <b>' + mc.n_draws.toLocaleString('en-US') + '</b> weight draws the order correlates with the shipped one at median \u03c1 <b>' + fmt(mc.spearman_p50, 3) + '</b> (5th to 95th: ' + fmt(mc.spearman_p05, 3) + ' to ' + fmt(mc.spearman_p95, 3) + '), and on average <b>' + fmt(mc.top20_overlap_mean, 1) + ' of 20</b> top peptides stay in the top 20. The ranking depends most on the ' + (weakest === 'pTCR' ? 'ESM-2 pTCR term' : (weakest === 'presentation' ? 'presentation term' : weakest)) + ' (dropping it gives \u03c1 ' + fmt(drops.s, 3) + '). None of this is a wet-lab validation.';
+    }
+  }
+
   // ------------------------------------------------------------------ live scorer
   function buildPrecomputed() {
     PRE = {};
@@ -1223,11 +1464,15 @@
       legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.02, font: { family: 'DM Sans, sans-serif', size: 11, color: C.ink2 } },
       annotations: [{ x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', text: 'NET-EpiRank', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 10, color: C.muted } }]
     }));
+    renderControls();
+    renderCompCorr();
     var ans = $('#answerModel');
     if (ans) {
       var fa = folds.length ? Math.min.apply(null, folds) : null;
       var fb = folds.length ? Math.max.apply(null, folds) : null;
-      ans.innerHTML = 'Out-of-fold <b>AUROC ' + fmt(v.auroc, 4) + '</b> and <b>PR-AUC ' + fmt(v.auprc, 4) + '</b> across five folds (' + fmt(fa, 3) + ' to ' + fmt(fb, 3) + '). The ESM-2 embeddings add ' + fmt((comp.lgbm_pca256_seq || 0) - (v.auroc_biophysical_only || 0), 2) + ' AUROC over chemistry alone, and the blend adds a little more.';
+      var ci = v.auroc_ci95;
+      var perm = num(v.auroc_label_permutation);
+      ans.innerHTML = 'Out-of-fold <b>AUROC ' + fmt(v.auroc, 4) + '</b>' + (ci ? ' (95% bootstrap CI ' + fmt(ci[0], 4) + ' to ' + fmt(ci[1], 4) + ')' : '') + ' and <b>PR-AUC ' + fmt(v.auprc, 4) + '</b> across five folds (' + fmt(fa, 3) + ' to ' + fmt(fb, 3) + '). The ESM-2 embeddings add ' + fmt((comp.lgbm_pca256_seq || 0) - (v.auroc_biophysical_only || 0), 2) + ' AUROC over chemistry alone, the blend adds a little more' + (perm !== null ? ', and the same head trained on shuffled labels falls to <b>' + fmt(perm, 3) + '</b> (chance)' : '') + '.';
     }
   }
 
@@ -1252,6 +1497,13 @@
     var bd = $('#backdrop'); if (bd) bd.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeDrawer(); });
     var gb = $('#glossaryBtn'); if (gb) gb.addEventListener('click', function () { openGlossary(''); });
+    var cc = $('#citeCopy');
+    if (cc) cc.addEventListener('click', function () {
+      var txt = ($('#citeText') || {}).textContent || '';
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).then(function () { toast('Citation copied'); }, function () { toast('Copy failed; select the text manually'); });
+      } else { toast('Copy not available in this browser'); }
+    });
     // hero scorer shortcut
     $$('[data-goto-scorer]').forEach(function (a) {
       a.addEventListener('click', function (ev) {
@@ -1307,16 +1559,20 @@
       document.body.insertAdjacentHTML('beforeend', '<div style="padding:40px;font-family:monospace">Data bundle or Plotly failed to load. Serve this folder over http and reload.</div>');
       return;
     }
-    D = { sur: raw.surfaceome_safety, bri: raw.riptag2_bridge, epi: raw.sstr2_epirank };
+    D = { sur: raw.surfaceome_safety, bri: raw.riptag2_bridge, epi: raw.sstr2_epirank, rob: raw.analysis_robustness || null };
     R = {};
     (D.epi.topology.residues || []).forEach(function (r) { R[r.pos] = r; });
     buildPrecomputed();
     bindChrome();
     buildHero();
+    buildIntro();
     buildSafety();
     buildBridge();
     buildVaccine();
     buildModel();
+    buildMethods();
+    var ac = $('#answerConclusion');
+    if (ac) ac.innerHTML = 'Three computational answers: <b>CDH17</b> opens the cleanest window (5 of 28 genes stay clean); <b>7 of 16</b> CAR targets can share a human and mouse binder, with SSTR2 loops ECL1 and ECL2 100% identical; <b>KANPPAVTF</b> (CDH17) and <b>GRSSCTINW</b> (SSTR2 ECL2) top the peptide ranking. Every one of these is a prediction to test at the bench, not a finding from it.';
     window.__atlas = {
       openGeneDrawer: openGeneDrawer, openBridgeDrawer: openBridgeDrawer,
       openPeptideDrawer: openPeptideDrawer, openResidueDrawer: openResidueDrawer,
