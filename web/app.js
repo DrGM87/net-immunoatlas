@@ -143,15 +143,16 @@
     var e2 = doms.filter(function (d) { return d.name === 'ECL2'; })[0];
     var identTxt = (e1 && e2 && e1.identity_pct === 100 && e2.identity_pct === 100) ? '100.0%' : (fmt(e1 && e1.identity_pct, 1) + '% / ' + fmt(e2 && e2.identity_pct, 1) + '%');
     var cards = [
-      { color: C.cobalt, label: 'Human GEP-NET transcriptomes', value: nHuman, unit: '', sub: (cn.GEP_NET_ALL_GSE98894 || 0) + ' GSE98894 + ' + (cn.GSE118014_PanNET || 0) + ' GSE118014 PanNET' },
-      { color: C.teal, label: 'RIP1-Tag2 samples', value: nMouse, unit: '', sub: '5 stages, GSE73514 mouse model' },
-      { color: C.emerald, label: 'GTEx v10 tissues', value: cn.GTEx_v10_tissues, unit: '', sub: (cn.GTEx_tier1_vital || 9) + ' Tier-1 vital organs' },
-      { color: C.violet, label: 'Peptides scored', value: fmtInt(e.meta.n_peptides_total), unit: '', sub: '× 12 HLA supertypes, MHCflurry 2.1.2' },
-      { color: C.amber, label: 'Model OOF AUROC', value: fmt(e.validation.auroc, 3), unit: '', sub: fmtInt(e.validation.meta.n_train) + ' IEDB peptides, GroupKFold' },
-      { color: C.coral, label: 'SSTR2 ECL1 + ECL2 identity', value: identTxt, unit: '', sub: 'human P30874 = mouse P30875' }
+      { color: C.cobalt, term: 'gep-net', label: 'Human GEP-NET transcriptomes', value: nHuman, unit: '', sub: (cn.GEP_NET_ALL_GSE98894 || 0) + ' GSE98894 + ' + (cn.GSE118014_PanNET || 0) + ' GSE118014 PanNET' },
+      { color: C.teal, term: 'rip1-tag2', label: 'RIP1-Tag2 samples', value: nMouse, unit: '', sub: '5 stages, GSE73514 mouse model' },
+      { color: C.emerald, term: 'gtex', label: 'GTEx v10 tissues', value: cn.GTEx_v10_tissues, unit: '', sub: (cn.GTEx_tier1_vital || 9) + ' Tier-1 vital organs' },
+      { color: C.violet, term: 'mhcflurry', label: 'Peptides scored', value: fmtInt(e.meta.n_peptides_total), unit: '', sub: '× 12 HLA supertypes, MHCflurry 2.1.2' },
+      { color: C.amber, term: 'auroc', label: 'Model OOF AUROC', value: fmt(e.validation.auroc, 3), unit: '', sub: fmtInt(e.validation.meta.n_train) + ' IEDB peptides, GroupKFold' },
+      { color: C.coral, term: 'identity', label: 'SSTR2 ECL1 + ECL2 identity', value: identTxt, unit: '', sub: 'human P30874 = mouse P30875' }
     ];
     $('#kpiRow').innerHTML = cards.map(function (c) {
       return '<div class="kpi" style="--kcolor:' + c.color + '">' +
+        '<button class="kpi-q term" data-term="' + esc(c.term) + '" type="button" title="What does this number mean? Click for the glossary" aria-label="Glossary: ' + esc(c.label) + '">?</button>' +
         '<div class="kpi-label">' + esc(c.label) + '</div>' +
         '<div class="kpi-value">' + esc(c.value) + '<span class="kpi-unit">' + esc(c.unit) + '</span></div>' +
         '<div class="kpi-sub">' + esc(c.sub) + '</div></div>';
@@ -159,6 +160,157 @@
     var sec = s.meta.generated_utc ? new Date(s.meta.generated_utc).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     $('#sourceText').textContent = 'Precomputed static artifacts loaded (' + (state.dataSource === 'bundle' ? 'offline bundle' : 'JSON files') + '), all views render without a login';
     $('#sourceStamp').textContent = sec ? 'Generated ' + sec + ' UTC' : '';
+  }
+
+  // ================================================================== EDUCATION
+  var GLOSSARY = [
+    { key: 'gep-net', term: 'GEP-NET', text: 'Gastro-enteropancreatic neuroendocrine tumour. A cancer of hormone-making neuroendocrine cells arising in the pancreas, small intestine, rectum or stomach. Usually slow-growing, but can spread to the liver.' },
+    { key: 'pannet', term: 'PanNET', text: 'Pancreatic neuroendocrine tumour, the pancreatic subtype of GEP-NET. 113 samples in GSE98894 plus 33 in GSE118014 are used here.' },
+    { key: 'sstr2', term: 'SSTR2', text: 'Somatostatin receptor type 2. A seven-transmembrane receptor on neuroendocrine cells, target of somatostatin analogues and DOTATATE PET imaging, and the main vaccine target in View 03.' },
+    { key: 'surface-antigen', term: 'Surface protein (antigen)', text: 'A protein with a part exposed on the outside of the cell membrane, where an antibody, CAR or immune receptor can reach it. Only a minority of proteins are reachable this way.' },
+    { key: 'car-nk', term: 'CAR-NK cell', text: 'A natural killer cell engineered to carry a chimeric antigen receptor: an extracellular recognition domain (usually an scFv) fused to signalling domains. It kills any cell that displays its target.' },
+    { key: 'scfv', term: 'scFv', text: 'Single-chain variable fragment: the antigen-binding tip of an antibody, used as the targeting sensor of a CAR or bispecific. It recognises a small surface patch, roughly 5 to 15 amino acids.' },
+    { key: 'on-target', term: 'On-target, off-tumour toxicity', text: 'Damage to healthy tissue caused by a therapy hitting its intended target where that target is also present. The central safety risk for CAR therapies, and the reason the therapeutic window matters.' },
+    { key: 'ectodomain', term: 'Ectodomain', text: 'The part of a membrane protein that lies outside the cell. Antibodies and CARs can only touch the ectodomain; the transmembrane and intracellular parts are hidden.' },
+    { key: 'ecl', term: 'ECL (extracellular loop)', text: 'Loops connecting transmembrane helices that face the outside of the cell. In SSTR2, ECL1 (residues 104 to 118) and ECL2 (182 to 207) are 100% identical between human and mouse.' },
+    { key: 'tm', term: 'Transmembrane helix', text: 'A stretch of about 20 hydrophobic amino acids that crosses the cell membrane. SSTR2 has seven. The membrane interior is invisible to antibodies; only its outer surface can be bound.' },
+    { key: 'juxtamembrane', term: 'Juxtamembrane region', text: 'The five amino acids on either side of a membrane boundary. Peptides from here can still be presented, because the proteasome cuts near the membrane edge.' },
+    { key: 'tws', term: 'Therapeutic Window Score (TWS)', text: 'A 0 to 100 score built for this atlas: 100 x (0.60 x window + 0.30 x fraction of tumours positive + 0.10 x has ectodomain). The window is the tumour median minus a penalty for the highest and average expression in nine vital organs. High means more selective.' },
+    { key: 'gtex', term: 'GTEx', text: 'Genotype-Tissue Expression project: a public atlas of RNA expression across normal human tissues. Version 10 provides median TPM for 68 tissues, used here as the normal-organ safety baseline.' },
+    { key: 'log2', term: 'log2(TPM+1) and log2(CPM+1)', text: 'Log-transformed expression. TPM (transcripts per million) and CPM (counts per million) correct for sequencing depth; adding 1 avoids the log of zero; each unit is a doubling of RNA level.' },
+    { key: 'tier1', term: 'Tier-1 vital organs', text: 'The nine normal tissues where on-target damage is dose-limiting or fatal: heart (left ventricle, atrial appendage), lung, liver, kidney cortex, brain cortex, brain cerebellum, whole blood and aorta.' },
+    { key: 'pct-positive', term: '% positive tumours', text: 'Percentage of tumours in the cohort where the gene reads above 3.0 on the log2 scale. High positivity means most patients could qualify for the target.' },
+    { key: 'rip1-tag2', term: 'RIP1-Tag2 (RT2) mouse', text: 'A transgenic mouse expressing the SV40 T antigen in pancreatic islet cells under the RIP1 promoter. It develops islet tumours in reproducible stages: normal islet, hyperplastic, angiogenic, insulinoma, then liver metastases.' },
+    { key: 'angiogenic', term: 'Angiogenic switch', text: 'The stage when a small tumour starts recruiting new blood vessels to grow beyond a few millimetres. Stage 3 of the RIP1-Tag2 model.' },
+    { key: 'identity', term: 'Sequence identity', text: 'The percentage of positions where two aligned protein sequences carry the same amino acid. Identity over the whole ectodomain hides local differences: the SSTR2 loops ECL1 and ECL2 are 100% identical even though the full ectodomain is 84%.' },
+    { key: 'ortholog', term: 'Ortholog', text: 'The same gene in another species, inherited from a common ancestor. SSTR2 (human P30874) and Sstr2 (mouse P30875) are orthologs.' },
+    { key: 'hla', term: 'HLA (human leukocyte antigen)', text: 'The human MHC proteins that present peptides on the cell surface. A patient carries six class-I HLA alleles; this atlas uses 12 common HLA supertypes to estimate population coverage.' },
+    { key: 'mhc-class-i', term: 'MHC class I', text: 'The molecule that displays 8 to 11 amino acid peptides derived from proteins inside the cell to CD8 T cells. A peptide must bind MHC class I, survive processing and reach the surface to be seen.' },
+    { key: 'peptide', term: 'Peptide (epitope)', text: 'The short amino acid sequence actually shown to a T cell. This atlas tests every 8-, 9-, 10- and 11-residue window from seven NET antigens.' },
+    { key: 'tcr', term: 'TCR (T-cell receptor)', text: 'The receptor on a T cell that recognises a peptide sitting in an HLA molecule. Its contact surface reads the central residues P4 to P(L-1) of the peptide, while the ends are anchored in the HLA groove.' },
+    { key: 'epitope', term: 'Epitope', text: 'The exact part of an antigen that a T cell or antibody recognises. For CD8 T cells it is the presented peptide; for a CAR it is the surface patch bound by the scFv.' },
+    { key: 'ic50', term: 'IC50 (binding affinity, nM)', text: 'The peptide concentration giving half-maximal binding to an HLA molecule. Lower means tighter: under 50 nM strong, 50 to 500 nM weak or moderate, above 500 nM unlikely to be presented.' },
+    { key: 'processing', term: 'Processing score', text: 'MHCflurry prediction of how well the peptide survives proteasomal cleavage and transport into the cell. A peptide that binds tightly but is never processed will not reach the surface.' },
+    { key: 'presentation', term: 'Presentation percentile', text: 'How the peptide combined binding and processing score ranks against a reference peptide set. Lower is better: top 0.5% is elite presentation, and 2% is the cap used in the presentation term.' },
+    { key: 'promiscuity', term: 'HLA promiscuity', text: 'The fraction of the 12 HLA supertypes that bind the peptide under 500 nM. A promiscuous peptide could cover patients with many different HLA types; a restrictive one only a few.' },
+    { key: 'esm2', term: 'ESM-2', text: 'A protein language model pretrained on hundreds of millions of protein sequences to predict masked amino acids. Its internal embeddings capture sequence patterns that correlate with structure and immune recognition; 650M is the model size used here.' },
+    { key: 'mhcflurry', term: 'MHCflurry 2.1.2', text: 'An open-source MHC class-I prediction tool. It predicts binding affinity (IC50), antigen processing and a combined presentation percentile for any peptide and HLA allele.' },
+    { key: 'iedb', term: 'IEDB', text: 'Immune Epitope Database (NIH). A curated collection of experimentally tested immune epitopes. 126,289 human class-I T-cell assays were downloaded; 30,934 unique peptides had a consistent positive or negative label.' },
+    { key: 'groupkfold', term: 'GroupKFold by central 5-mer', text: 'A cross-validation split that keeps peptides sharing the same central five amino acids in the same fold, so near-identical variants cannot inflate the score by appearing on both sides.' },
+    { key: 'auroc', term: 'AUROC', text: 'Area under the receiver operating characteristic curve: the probability that the model ranks a true positive peptide above a true negative one. 0.5 is chance, 1.0 is perfect; 0.70 is useful triage.' },
+    { key: 'auprc', term: 'AUPRC', text: 'Area under the precision-recall curve. With a positive rate of 38%, chance precision is 0.38; 0.61 means the top-ranked peptides are enriched for real T-cell hits.' },
+    { key: 'calibration', term: 'Calibration', text: 'Whether predicted probabilities match observed frequencies. A point on the diagonal means that when the model says 0.7, about 70% of such peptides were truly positive.' },
+    { key: 'epirank', term: 'NET-EpiRank', text: 'This atlas priority score, 0 to 100: 100 x (0.45 x presentation term + 0.35 x ESM-2 TCR probability + 0.20 x HLA promiscuity). High means a peptide likely to be presented, likely immunogenic and likely to cover many HLA types.' },
+    { key: 'ptcr', term: 'ESM-2 pTCR', text: 'Probability (0 to 1) from the peptide-immunogenicity model that the peptide would trigger a human T-cell response, given its sequence alone. It is not an HLA-specific binding score.' },
+    { key: 'bulge', term: 'TCR-facing bulge (P4 to P(L-1))', text: 'The central residues of the peptide that stick out of the HLA groove and are touched by the T-cell receptor. The model keeps a separate mean embedding of these residues.' },
+    { key: 'anchor', term: 'Anchor residue (P2 and P9)', text: 'The amino acids at the second and last positions of a peptide that slot into pockets of the HLA molecule. Different HLA types prefer different anchors; the live fallback scorer uses training-data anchor frequencies.' }
+  ];
+
+  function openGlossary(key) {
+    var items = GLOSSARY.map(function (g) {
+      return '<div class="gl-term' + (g.key === key ? ' is-target' : '') + '" id="gl-' + g.key + '">' +
+        '<div class="gl-term-name">' + esc(g.term) + '</div><p>' + esc(g.text) + '</p></div>';
+    }).join('');
+    openDrawer('Glossary <span class="sub">' + GLOSSARY.length + ' plain-language definitions. Click any dotted term in the atlas to jump here.</span>',
+      '<div class="gl-note">Biology, statistics and data sources in one place. Nothing here is assumed knowledge.</div><div class="gl-list">' + items + '</div>');
+    var el = key ? document.getElementById('gl-' + key) : null;
+    if (el) setTimeout(function () { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 140);
+    if (el) toast('Glossary: ' + (GLOSSARY.filter(function (g) { return g.key === key; })[0] || {}).term);
+  }
+
+  var TOUR = [
+    { view: null, target: '#primer', title: 'The clinical problem in one minute',
+      text: 'A NET is a slow-growing cancer of hormone-making cells. Two experimental treatments both depend on surface proteins: <b>CAR-NK cells</b> that bind a surface target directly, and <b>vaccines</b> that show T cells a short peptide. The atlas settles the three questions a lab must answer before testing either: is it safe, does it work in mice, and which peptide?' },
+    { view: 'surfaceome', target: '#chartWindow', title: 'Reading the therapeutic window',
+      text: 'Each bubble is one gene. Further left means less expression in vital organs. Higher up means more in the tumour. The pale green <b>top-left box</b> is the safe zone. The amber line at 2.5 and the red line at 4.5 mark where normal organs start reading the target. Move the cohort buttons (PanNET, siNET, rNET, GSE118014) to see how the window shifts.' },
+    { view: 'surfaceome', target: '#chartHeatmap', title: 'Tumour against normal tissue',
+      text: 'Each row is a gene, each column a tumour (first four, blue header) or a normal organ (the rest). A good target is dark under the tumour header and pale under vital organs. Compare CDH17 near the top (clean) with CD47, which is dark almost everywhere. Click any row for the numbers behind it.' },
+    { view: 'bridge', target: '#chartTrajectory', title: 'The RIP1-Tag2 mouse in five stages',
+      text: 'RIP1-Tag2 mice develop insulinomas in steps: normal islet, hyperplastic, angiogenic (new blood vessels, shaded), insulinoma, then liver metastases. Each line is one mouse gene. A line that climbs with stage is switched on by the time a therapy would be tested. Toggle the gene chips to compare targets.' },
+    { view: 'bridge', target: '#chartQuadrant', title: 'One binder for two species?',
+      text: 'x is how identical the human and mouse ectodomains are; y is how strongly the mouse gene reads in insulinomas. The dashed lines at <b>85% identity</b> and <b>5.0 expression</b> split the plot. Top-right: one cross-reactive binder can work in both species. Top-left: expressed in mouse, but build a mouse-specific binder. Below: xenograft-only target.' },
+    { view: 'bridge', target: '#sstr2DomainPills', title: 'The SSTR2 loop discovery',
+      text: 'SSTR2 has four extracellular domains. Across the whole ectodomain, human and mouse are 84.0% identical, just below the 85% rule. Individually, though, <b>ECL1 (15 of 15) and ECL2 (26 of 26) are 100% identical</b>. Click the pills: an antibody aimed at those loops should recognise both species, even though the N-terminus drifts.' },
+    { view: 'epirank', target: '#chartResidueTrack', title: 'Where on SSTR2 are the hotspots?',
+      text: 'The protein runs left to right from residue 1 to 369. Grey bands are transmembrane helices, blue bands are extracellular, teal are the membrane borders. The blue line is the best EpiRank of any peptide covering that residue; the violet dotted line is the best T-cell probability. Peaks inside blue bands are where a vaccine can reach a presented peptide.' },
+    { view: 'epirank', target: '#chartHlaHeatmap', title: 'Binding is the first test',
+      text: 'Each row is a peptide and each column an HLA type. The number in a cell is the predicted IC50 in nanomolar: <b>lower means tighter binding</b>. Deep blue is under 50 nM (strong), pale blue under 500 nM. A peptide that binds several HLA types could cover more patients.' },
+    { view: 'epirank', target: '.scorer-card', title: 'Try it yourself',
+      text: 'Type any 8 to 14 amino acids, choose an HLA and press <b>Score peptide</b>. Click the preset <b>ALVHWPFGK</b> (SSTR2 loop ECL1, 100% identical in mouse) for a worked example, then change the HLA and watch the binding number move. Remember: precomputed peptides show exact model values, new sequences use the simpler fallback.' }
+  ];
+  var tourIdx = -1;
+
+  function renderTourDots() {
+    var dots = $('#tourDots');
+    if (!dots) return;
+    dots.innerHTML = TOUR.map(function (_, i) {
+      return '<span class="' + (i < tourIdx ? 'is-done' : (i === tourIdx ? 'is-now' : '')) + '"></span>';
+    }).join('');
+  }
+  function startTour() { tourIdx = 0; $('#tourBar').hidden = false; tourGo(0); }
+  function stopTour() {
+    tourIdx = -1;
+    $('#tourBar').hidden = true;
+    $$('.tour-focus').forEach(function (el) { el.classList.remove('tour-focus'); });
+  }
+  function tourGo(i) {
+    if (i < 0) i = 0;
+    if (i >= TOUR.length) { stopTour(); return; }
+    tourIdx = i;
+    var s = TOUR[i];
+    $$('.tour-focus').forEach(function (el) { el.classList.remove('tour-focus'); });
+    if (s.view) setView(s.view, { noScroll: true });
+    $('#tourKicker').textContent = 'Guided tour · step ' + (i + 1) + ' of ' + TOUR.length;
+    $('#tourTitle').textContent = s.title;
+    $('#tourText').innerHTML = s.text;
+    $('#tourPrev').disabled = i === 0;
+    $('#tourNext').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
+    renderTourDots();
+    var el = document.querySelector(s.target);
+    if (el) {
+      var card = el.closest('.card') || el.closest('.primer') || el;
+      card.classList.add('tour-focus');
+      var top = card.getBoundingClientRect().top + window.scrollY - 86;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    }
+  }
+
+  // ---------- plain-language summaries used inside every evidence card ----------
+  function plainGeneText(g, cohort, flag) {
+    var t = g.tumor[cohort] || {};
+    var vital = g.gtex.max_tier1_tissue ? (TISSUE_SHORT[g.gtex.max_tier1_tissue] || g.gtex.max_tier1_tissue) : 'vital organs';
+    var s = g.symbol + ' (' + (ROLE_LABEL[g.role] || g.role) + '). Across ' + (t.n_cohort || t.n || 'the') + ' ' + (COHORT_LABEL[cohort] || cohort) + ' samples, ' + pct(t.pct_positive) + ' express it and the median level is ' + fmt(t.median, 2) + ' (log2 scale; higher means more RNA). ';
+    if (flag === 'CLEAN_VITAL_WINDOW') s += 'No vital organ reads above 2.5, so a binder should mostly meet tumour cells.';
+    else if (flag === 'MODERATE_CAUTION') s += 'The highest vital-organ read is ' + fmt(g.gtex.max_tier1, 2) + ' in ' + vital + ', so some normal cells also carry the target and safety needs care.';
+    else s += 'The highest vital-organ read is ' + fmt(g.gtex.max_tier1, 2) + ' in ' + vital + ': on-target damage to that organ is the main safety worry.';
+    return s;
+  }
+  function plainBridgeText(g) {
+    var id = g.ectodomain_identity_pct;
+    var s = g.symbol + ' and its mouse ortholog ' + g.mouse_symbol + ' share ' + (id === null ? 'an unmeasurable fraction of' : fmt(id, 1) + '% identical') + ' letters across the part of the protein exposed outside the cell. ';
+    if (g.verdict === 'Cross-Reactive scFv Candidate') s += 'The mouse gene is also expressed in RIP1-Tag2 tumours, so one binder should recognise both species.';
+    else if (g.verdict === 'Requires Murine Surrogate scFv') s += 'The mouse gene is expressed in RIP1-Tag2 tumours, but the outside differs enough that a separate mouse-specific binder is needed.';
+    else if (g.verdict === 'NSG Human Xenograft Only (Absent/Divergent in RIP1-Tag2)') s += 'Mouse RIP1-Tag2 tumours read little or none of it, so testing is limited to human tumours grown in immune-deficient mice.';
+    else s += 'It is a reference gene, not a CAR target.';
+    s += ' In RIP1-Tag2 the insulinoma median is ' + fmt((g.stage_median || {})['Insulinoma Tumor'], 2) + ', against ' + fmt((g.stage_median || {})['Normal Islet'], 2) + ' in normal islets.';
+    return s;
+  }
+  function plainPeptideText(p) {
+    var domTxt = p.domain === 'Strict_Extracellular' ? 'strictly extracellular' : (p.domain === 'Juxtamembrane_Extended_ECD' ? 'at the membrane edge' : 'transmembrane or intracellular');
+    var cls = p.best_affinity_nm < 50 ? 'a strong binder' : (p.best_affinity_nm < 500 ? 'a weak to moderate binder' : 'unlikely to bind well');
+    return p.peptide + ' is a ' + p.length + '-amino-acid window from ' + p.gene + ' (' + domTxt + ', residues ' + p.start + ' to ' + p.end + '). It is predicted to bind ' + p.best_allele + ' at an IC50 of ' + fmt(p.best_affinity_nm, 1) + ' nM (' + cls + '), and the ESM-2 model rates its T-cell look at ' + fmt(p.p_tcr, 2) + ' out of 1. Combined NET-EpiRank: ' + fmt(p.epirank, 1) + ' out of 100.';
+  }
+  function plainResidueText(r) {
+    return 'Residue ' + r.pos + ' (' + r.aa + ') sits in the ' + String(r.topology).toLowerCase() + ' part of SSTR2 and is ' + (r.conserved_mouse ? 'identical' : 'different') + ' in mouse. The best peptide covering it reaches a NET-EpiRank of ' + fmt(r.max_epirank, 1) + ' (T-cell probability ' + fmt(r.max_p_tcr, 3) + '), with ' + r.n_peptides + ' peptides spanning this position.';
+  }
+  function plainScorerText(j) {
+    var head = 'This peptide scores ' + fmt(j.epirank_score, 1) + ' out of 100.';
+    var tail = [];
+    if (j.affinity_nm_selected_allele !== undefined && j.affinity_nm_selected_allele !== null) tail.push('With ' + j.allele + ' it binds at an IC50 of ' + fmt(j.affinity_nm_selected_allele, 1) + ' nM');
+    else if (j.best_affinity_nm !== undefined && j.best_affinity_nm !== null) tail.push('Its best HLA is ' + (j.precomputed_best_allele || 'n/a') + ' at ' + fmt(j.best_affinity_nm, 1) + ' nM');
+    tail.push('the ESM-2 model gives it a ' + fmt(j.tcr_immunogenicity_prob, 2) + ' probability of looking T-cell-foreign');
+    if (j.mouse_identity_pct !== undefined && j.mouse_identity_pct !== null) tail.push('the same window is ' + fmt(j.mouse_identity_pct, 0) + '% identical in mouse');
+    return head + ' ' + tail.join('; ') + '.' + (j.method === 'precomputed_mhcflurry_esm2' ? '' : ' (Simplified fallback model: treat as a rough guide.)');
   }
 
   // ================================================================== SHELL
@@ -577,7 +729,9 @@
       : (flag === 'MODERATE_CAUTION'
         ? 'At least one Tier-1 vital organ sits between 2.5 and 4.5 log2 TPM+1: on-target, off-tumour toxicity is plausible and needs a safety switch or affinity tuning.'
         : 'At least one Tier-1 vital organ exceeds 4.5 log2 TPM+1: high first-in-human on-target, off-tumour risk.');
+    var plainGene = plainGeneText(g, cohort, flag);
     var body =
+      '<div class="dr-section dr-plain"><span class="dr-plain-tag">In plain words</span><div class="dr-note">' + esc(plainGene) + '</div></div>' +
       '<div class="dr-badges">' +
         '<span class="badge ' + tierBadgeClass(flag) + '">' + esc(TIER_LABEL[flag] || flag) + '</span>' +
         '<span class="badge badge-role">' + esc(ROLE_LABEL[g.role] || g.role) + '</span>' +
@@ -887,7 +1041,9 @@
         '<span class="k">Metastasis median</span><span class="v">' + fmt(prog.metastasis_median, 2) + '</span>' +
         '<span class="k">Delta (met minus primary)</span><span class="v">' + fmt(prog.delta_met_minus_primary, 2) + '</span></div>'
       : '<div class="dr-note">Not represented on the GSE73339 matrix.</div>';
+    var plainBridge = plainBridgeText(g);
     var body =
+      '<div class="dr-section dr-plain"><span class="dr-plain-tag">In plain words</span><div class="dr-note">' + esc(plainBridge) + '</div></div>' +
       '<div class="dr-badges">' + verdictBadge(g.verdict) +
         '<span class="badge badge-role">' + esc(ROLE_LABEL[g.role] || g.role) + '</span>' +
         (g.assayed_in_GSE73514 ? '' : '<span class="badge badge-unknown">Not on GPL6246 array</span>') +
@@ -1108,7 +1264,9 @@
     var rows = cover.map(function (p) {
       return '<tr data-pep="' + esc(p.peptide) + '" data-gene="SSTR2"><td>' + esc(p.peptide) + '</td><td class="num">' + p.start + '-' + p.end + '</td><td class="num">' + p.length + '</td><td class="num">' + fmt(p.epirank, 1) + '</td><td class="num">' + fmt(p.best_affinity_nm, 0) + '</td></tr>';
     }).join('');
+    var plainRes = plainResidueText(r);
     var body =
+      '<div class="dr-section dr-plain"><span class="dr-plain-tag">In plain words</span><div class="dr-note">' + esc(plainRes) + '</div></div>' +
       '<div class="dr-badges"><span class="badge badge-strict">' + esc(r.topology) + '</span>' +
       '<span class="badge ' + (r.conserved_mouse ? 'badge-clean' : 'badge-caution') + '">' + (r.conserved_mouse ? 'Conserved in mouse' : 'Mouse mismatch') + '</span></div>' +
       '<div class="dr-section"><div class="dr-section-title">Residue ' + r.pos + ' · ' + esc(r.aa) + '</div><div class="dr-kv">' +
@@ -1322,7 +1480,9 @@
         '<span class="ac-name">' + esc(a.replace('HLA-', '')) + '</span><span class="ac-val">' + esc(valTxt) + '</span></div>';
     }).join('');
     var db = PEPTIDE_DOMAIN_BADGE[p.domain] || ['badge-tmintra', p.domain];
+    var plainPep = plainPeptideText(p);
     var body =
+      '<div class="dr-section dr-plain"><span class="dr-plain-tag">In plain words</span><div class="dr-note">' + esc(plainPep) + '</div></div>' +
       '<div class="dr-badges"><span class="badge ' + db[0] + '">' + esc(db[1]) + '</span>' +
         '<span class="badge badge-role">' + esc(p.gene) + ' · ' + p.start + '-' + p.end + '</span>' +
         '<span class="badge badge-role">length ' + p.length + '</span>' +
@@ -1490,6 +1650,7 @@
         '</div>' +
       '</div>' +
       '<div class="score-meta">' + detail + '</div>' +
+      '<div class="score-meta"><b>In plain words:</b> ' + esc(plainScorerText(j)) + '</div>' +
       '<span class="badge method-badge ' + (j.method === 'precomputed_mhcflurry_esm2' ? 'badge-strict' : 'badge-role') + '">' + esc(methodLabel) + '</span>' +
       '<div class="score-meta">' + esc(j.note || '') + '</div>';
   }
@@ -1501,7 +1662,29 @@
     $('#clearLens').addEventListener('click', clearLens);
     $('#drawerClose').addEventListener('click', closeDrawer);
     $('#drawerBackdrop').addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeDrawer(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeDrawer(); if (tourIdx >= 0) stopTour(); } });
+    // education layer: glossary terms, glossary button, tour, primer question buttons
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('.term') : null;
+      if (t) { ev.preventDefault(); openGlossary(t.dataset.term); }
+    });
+    var gb = $('#glossaryBtn');
+    if (gb) gb.addEventListener('click', function () { openGlossary(''); });
+    var gb2 = $('#glossaryBtn2');
+    if (gb2) gb2.addEventListener('click', function () { openGlossary(''); });
+    var ts = $('#tourStart');
+    if (ts) ts.addEventListener('click', startTour);
+    var ts2 = $('#tourStart2');
+    if (ts2) ts2.addEventListener('click', startTour);
+    var tn = $('#tourNext');
+    if (tn) tn.addEventListener('click', function () { tourGo(tourIdx + 1); });
+    var tp = $('#tourPrev');
+    if (tp) tp.addEventListener('click', function () { tourGo(tourIdx - 1); });
+    var te = $('#tourExit');
+    if (te) te.addEventListener('click', stopTour);
+    $$('[data-goto-view]').forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.gotoView); });
+    });
   }
 
   function showLoadError(err) {

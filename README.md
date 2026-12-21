@@ -8,11 +8,23 @@ Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 - Serverless API + app: the Modal endpoint printed by `modal deploy modal_serve.py` (append `/api/docs` for the OpenAPI console)
 - Previews: `web/preview.png`, `web/preview_bridge.png`, `web/preview_epirank.png`
 
-A login-free, zero-database translational atlas built on public human and murine neuroendocrine tumour data. Three linked views answer three questions a CAR-NK or vaccine programme has to settle before the bench:
+A login-free, zero-database **teaching and research atlas** built on public human and murine neuroendocrine tumour data. It is written so a medical student can follow it without prior immunology or bioinformatics: a plain-language primer, learning goals for every view, an explanation for every chart and table, a 40-term glossary and a guided tour. Three linked views answer three questions a CAR-NK or vaccine programme has to settle before the bench:
 
 1. **Surfaceome safety** - which surface antigens and NK checkpoint ligands open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.
 2. **RIP1-Tag2 bridge** - how murine RIP1-Tag2 stage expression maps onto human PanNET and which human targets share identical extracellular loops with their mouse orthologs.
 3. **NET-EpiRank** - which SSTR2 and NET antigen peptides are predicted to be presented by MHC class I and to carry TCR-facing immunogenicity, from a model validated on real human IEDB T-cell assays.
+
+## Teaching layer (medical students)
+
+Every element is explained in place, so the atlas doubles as a tutorial:
+
+- **Start here primer** (`#primer`): four short concepts (the disease, the safety problem, the mouse test, how T cells see a peptide) and three question cards that open the three views.
+- **Learning goals** at the top of each view: the question, four learning objectives and clickable key terms.
+- **What it is / How to read it / What it means** strips on every main chart, plus compact "how to read" notes on every table and side card.
+- **Glossary**: 40 plain-language definitions (SSTR2, CAR-NK, scFv, ectodomain, ECL, IC50, HLA, ESM-2, AUROC, NET-EpiRank and more). Any dotted-underlined term opens its entry; the Glossary button lists all of them.
+- **Plain-word summaries** inside every evidence card: gene card, bridge card, peptide card, residue card and the live scorer result each open with an "In plain words" sentence.
+- **Guided tour**: nine steps that switch views, scroll to each chart, highlight the card being discussed and explain what to look for.
+- **Model walkthrough**: a collapsible step-by-step description of how the ESM-2 immunogenicity model was trained and tested.
 
 ## The three views
 
