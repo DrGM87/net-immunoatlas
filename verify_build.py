@@ -99,6 +99,12 @@ def gate_json_integrity(g: Gates):
     g.check("epirank: out-of-fold ROC-AUC >= 0.68", auroc is not None and auroc >= 0.68, f"AUROC={auroc}")
     g.check("epirank: zero NaN/Infinity", not has_bad_number(epi))
 
+    # ---- AlphaFold fold bundle (C-alpha coordinates for the 3D view)
+    fold_txt = (DATA / "sstr2_fold.js").read_text(encoding="utf-8")
+    fold = json.loads(fold_txt[fold_txt.index("{"): fold_txt.rindex("}") + 1])
+    g.check("fold: 369 C-alpha positions", len(fold.get("positions", [])) == 369, f"n={len(fold.get('positions', []))}")
+    g.check("fold: 369 pLDDT values", len(fold.get("plddt", [])) == 369)
+
 
 def gate_blind_cv(g: Gates):
     # tokens are assembled at runtime so this gate file never contains them itself
@@ -134,6 +140,8 @@ def gate_js_syntax(g: Gates):
     try:
         r = subprocess.run(["node", "--check", str(WEB / "app.js")], capture_output=True, text=True, timeout=60)
         g.check("js: node --check web/app.js", r.returncode == 0, (r.stderr or "").strip()[:300])
+        r3 = subprocess.run(["node", "--check", str(WEB / "scenes3d.js")], capture_output=True, text=True, timeout=60)
+        g.check("js: node --check web/scenes3d.js", r3.returncode == 0, (r3.stderr or "").strip()[:300])
     except FileNotFoundError:
         g.check("js: node available", False, "node not found on PATH")
     try:
@@ -145,7 +153,7 @@ def gate_js_syntax(g: Gates):
 
 def gate_html_assets(g: Gates):
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    for asset in ("vendor/plotly-2.35.2.min.js", "styles.css", "app.js", "data/bundle.js"):
+    for asset in ("vendor/plotly-2.35.2.min.js", "vendor/three.min.js", "vendor/OrbitControls.js", "styles.css", "app.js", "scenes3d.js", "data/bundle.js", "data/sstr2_fold.js"):
         g.check(f"html: references {asset}", asset in html)
         g.check(f"asset exists: {asset}", (WEB / asset).exists())
     g.check("html: title present", "NET-ImmunoAtlas" in html)

@@ -6,25 +6,25 @@ Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 
 - Live app (GitHub Pages static mirror): https://drgm87.github.io/net-immunoatlas/
 - Serverless API + app: the Modal endpoint printed by `modal deploy modal_serve.py` (append `/api/docs` for the OpenAPI console)
-- Previews: `web/preview.png` (hero and tour entry points), `web/preview_tour.png` (guided tour running), `web/preview_bridge.png`, `web/preview_epirank.png` (learning goals and validation tiles)
+- Previews: `web/preview.png` (hero), `web/preview_safety.png`, `web/preview_mouse.png`, `web/preview_vaccine.png`, `web/preview_scorer.png`, `web/preview_model.png`
 
-A login-free, zero-database **teaching and research atlas** built on public human and murine neuroendocrine tumour data. It is written so a medical student can follow it without prior immunology or bioinformatics: a plain-language primer, learning goals for every view, an explanation for every chart and table, a 40-term glossary and a guided tour. Three linked views answer three questions a CAR-NK or vaccine programme has to settle before the bench:
+A login-free, zero-database **visual atlas** built on public human and murine neuroendocrine tumour data. The interface is one linear path of four numbered steps. Each step is one question, answered by interactive charts, a 3D scene and a one-line verdict:
 
-1. **Surfaceome safety** - which surface antigens and NK checkpoint ligands open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.
-2. **RIP1-Tag2 bridge** - how murine RIP1-Tag2 stage expression maps onto human PanNET and which human targets share identical extracellular loops with their mouse orthologs.
-3. **NET-EpiRank** - which SSTR2 and NET antigen peptides are predicted to be presented by MHC class I and to carry TCR-facing immunogenicity, from a model validated on real human IEDB T-cell assays.
+1. **Safety** - which surface antigens open a clean first-in-human window in human GEP-NET subtypes versus GTEx vital organs.
+2. **Mouse** - how RIP1-Tag2 stage expression maps onto human PanNET and which human targets share identical extracellular loops with their mouse orthologs.
+3. **Vaccine** - which NET antigen peptides are predicted to be presented by MHC class I and to look foreign to T-cell receptors (NET-EpiRank).
+4. **Model** - how the ESM-2 immunogenicity head was trained and tested (ROC, precision-recall, calibration, held-out folds, ablations).
 
-## Teaching layer (medical students)
+## Interface: a four-step visual path
 
-Every element is explained in place, so the atlas doubles as a tutorial:
-
-- **Start here primer** (`#primer`): four short concepts (the disease, the safety problem, the mouse test, how T cells see a peptide) and three question cards that open the three views.
-- **Learning goals** at the top of each view: the question, four learning objectives and clickable key terms.
-- **What it is / How to read it / What it means** strips on every main chart, plus compact "how to read" notes on every table and side card.
-- **Glossary**: 40 plain-language definitions (SSTR2, CAR-NK, scFv, ectodomain, ECL, IC50, HLA, ESM-2, AUROC, NET-EpiRank and more). Any dotted-underlined term opens its entry; the Glossary button lists all of them.
-- **Plain-word summaries** inside every evidence card: gene card, bridge card, peptide card, residue card and the live scorer result each open with an "In plain words" sentence.
-- **Guided tour**: nine steps that switch views, scroll to each chart, highlight the card being discussed and explain what to look for.
-- **Model walkthrough**: a collapsible step-by-step description of how the ESM-2 immunogenicity model was trained and tested.
+- **Path bar**: a sticky step indicator (01 Safety, 02 Mouse, 03 Vaccine, 04 Model) with scroll-spy and a thin scroll-progress line; each chapter ends with a "Next" button and a one-line answer.
+- **3D scenes** (three.js r147, classic build):
+  - Hero and step 03 show the SSTR2 receptor from AlphaFold DB (`AF-P30874-F1`, 369 C-alpha atoms) as a tube coloured by UniProt topology (blue extracellular loops, grey transmembrane, violet intracellular), with glowing hotspot spheres sized and coloured by NET-EpiRank. A "Mouse match" mode dots every extracellular residue: teal identical in mouse, red different. Hover shows residue values; click opens the residue card.
+  - Step 01 has a "3D view" toggle: a 3D bubble chart (vital-organ max x tumour median x percent positive, size = TWS, colour = risk tier) with a translucent "safe window" slab, orbit controls, hover tooltips and click-to-open.
+- **Charts** (Plotly 2.35.2, light instrument theme): therapeutic-window bubble scatter with cohort switch, ranked Therapeutic Window Score bars, 28-gene x 20-column tumour / GTEx heatmap, five-stage RIP1-Tag2 trajectories, cross-species quadrant, SSTR2 domain identity bars, 369-residue hotspot track, 16 x 12 peptide-HLA binding heatmap, top-ranked peptide bars, ROC, PR, calibration, fold AUROC, model ablation bars, weight donut, and a live scoring result with a ring gauge, contribution bars and a 12-HLA affinity chart.
+- **On-demand explanations**: every chart has a "?" button that opens a short "what it is / how to read it" note with clickable dashed glossary terms; a 39-term glossary drawer sits behind the Glossary button.
+- **Evidence drawers**: clicking any gene, bridge point, peptide, bar, heatmap cell or 3D residue opens a side card with an "In plain words" sentence and small bar breakdowns (cohort scores, organ expression, HLA affinities, covering peptides).
+- **Design system**: warm paper background with a dot grid, ink type, one signal blue plus semantic teal / amber / red / violet; Space Grotesk, DM Sans and IBM Plex Mono; frosted cards; scroll reveals; reduced-motion support; responsive down to 390 px.
 
 ## The three views
 
@@ -38,7 +38,7 @@ Every element is explained in place, so the atlas doubles as a tutorial:
   - Tier-1 vital organs: heart left ventricle, heart atrial appendage, lung, liver, kidney cortex, brain cortex, brain cerebellum, whole blood, aorta. Tier-2 reference: pancreas, terminal ileum, colon, stomach, pituitary, adrenal gland, skin.
   - Risk flag from the highest Tier-1 organ: `> 4.5` log2 TPM+1 = HIGH_OFF_TUMOR_RISK, `> 2.5` = MODERATE_CAUTION, otherwise CLEAN_VITAL_WINDOW.
 - **Replication**: Spearman rho across the 28-gene panel between GSE98894 PanNET medians and GSE118014 medians = 0.7275 (p = 1.15e-5, 28 genes).
-- **Charts**: interactive therapeutic-window scatter (click a gene for its evidence card), 28 x 20 tumour/tissue heatmap, sortable scorecard with CSV export.
+- **Charts**: therapeutic-window bubble scatter and a 3D variant (click a gene for its evidence card), 14-bar Therapeutic Window Score ranking, 28 x 20 tumour/tissue heatmap.
 
 ### 02 RIP1-Tag2 to human PanNET bridge
 
@@ -52,6 +52,7 @@ Every element is explained in place, so the atlas doubles as a tutorial:
   - ECL3 (aa 279-288): 90.0%
   - Whole ectodomain: 84.0%, just under the 85% rule, so the full ectodomain is flagged "Requires Murine Surrogate scFv" while the 100% ECL1/ECL2 loops identify the loop-directed cross-reactive scFv route.
 - **Verdict rules**: Cross-Reactive scFv Candidate (ectodomain identity >= 85% and RIP1-Tag2 insulinoma median > 5.0 log2), Requires Murine Surrogate scFv (expressed in both species, identity < 85% or not computable), NSG Human Xenograft Only (low or absent RIP1-Tag2 expression or no direct ortholog).
+- **Charts**: five-stage median trajectories (toggleable gene chips), cross-species identity vs expression quadrant with the 85% / 5.0 rules drawn, SSTR2 domain identity bars with the ECL1/ECL2 call-out.
 - **Array honesty**: mouse NKG2D ligands (Raet1e, H60a, Ulbp1) and H2-T23 are not on GPL6246; those rows are left blank rather than imputed.
 
 ### 03 NET-EpiRank peptide ranker
@@ -89,15 +90,21 @@ net-immunoatlas/
 ├── verify_build.py          # automated QA gate (JSON schema, blind-CV grep, JS syntax, optional live URL)
 ├── README.md
 └── web/
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    ├── vendor/plotly-2.35.2.min.js
+    ├── index.html           # four-step path: hero, 01 safety, 02 mouse, 03 vaccine, 04 model
+    ├── styles.css           # design system v2 (paper, ink, signal blue; Space Grotesk / DM Sans / IBM Plex Mono)
+    ├── app.js               # Plotly charts, drawers, glossary, live scorer, scroll-spy
+    ├── scenes3d.js          # three.js scenes: SSTR2 fold viewer + 3D gene window
+    ├── vendor/
+    │   ├── plotly-2.35.2.min.js
+    │   ├── three.min.js     # three.js r147 (classic build)
+    │   └── OrbitControls.js # examples/js orbit controls for r147
     └── data/
         ├── surfaceome_safety.json
         ├── riptag2_bridge.json
         ├── sstr2_epirank.json
-        └── bundle.js
+        ├── bundle.js        # offline bundle of the three JSON files
+        ├── sstr2_af.pdb     # AlphaFold DB AF-P30874-F1 model v6 (source of the C-alpha coordinates)
+        └── sstr2_fold.js    # 369 C-alpha positions + pLDDT for the 3D viewer
 ```
 
 ## Reproduce
@@ -131,11 +138,11 @@ Local preview without a server: open `web/index.html` (uses `data/bundle.js`). L
 2. `riptag2_bridge.json`: 28 human-mouse pairs, all 5 stages per gene, SSTR2 ECL1 and ECL2 identity == 100.0%, zero NaN/Infinity.
 3. `sstr2_epirank.json`: >= 100 scored SSTR2 peptides, 12 HLA supertypes, 369-residue topology map, 12-allele affinities on every SSTR2 peptide, out-of-fold ROC-AUC >= 0.68, zero NaN/Infinity.
 4. Blind screening: zero case-insensitive matches for the first name or the personal domain in any project text file; zero em or en dashes in prose and code; the author line present.
-5. `node --check web/app.js` and Python compile of both Modal modules.
-6. HTML references and asset presence.
+5. `node --check web/app.js` and `web/scenes3d.js`, fold bundle sanity (369 C-alpha positions + pLDDT), Python compile of both Modal modules.
+6. HTML references and asset presence (Plotly, three.js, OrbitControls, scenes3d.js, sstr2_fold.js, bundle.js).
 7. With `--url`: live page 200, `/api/health`, `POST /api/score-peptide` for `ALVHWPFGK`, and `/data/sstr2_epirank.json`.
 
-A browser pass additionally verifies the rendered DOM (Plotly SVGs in each view, lens presets, live scorer) and saves `web/preview.png`.
+A browser pass additionally verifies the rendered DOM (15 Plotly charts, both WebGL scenes, glossary, drawers, cohort switch, 3D toggle, live scorer preset and fallback path, 390 px layout with zero horizontal overflow).
 
 ## Data provenance and corrections
 

@@ -1,708 +1,490 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NET-ImmunoAtlas | Surfaceome safety, RIP1-Tag2 bridge and SSTR2 immunogenicity</title>
-<meta name="description" content="Teaching atlas of surfaceome safety, cross-species RIP1-Tag2 translation and SSTR2 peptide-MHC immunogenicity for neuroendocrine tumours. A. Z. Abdelaal, MBBCh, PGD.">
+<title>NET-ImmunoAtlas: can a CAR or vaccine target a NET safely?</title>
+<meta name="description" content="A visual atlas of neuroendocrine tumour surface targets, cross-species translation and SSTR2 peptide immunogenicity, built on public human and murine data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161A'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%232E5BFF'/%3E%3Ccircle cx='21' cy='11' r='2.5' fill='%230F9D8C'/%3E%3Ccircle cx='21' cy='21' r='2.5' fill='%23E19000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="app">
+<a class="skip" href="#ch-safety">Skip to the path</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40" width="36" height="36" role="img" aria-label="NET-ImmunoAtlas mark">
-          <defs>
-            <linearGradient id="bm1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#0066CC"/><stop offset="0.55" stop-color="#0FA3A3"/><stop offset="1" stop-color="#0B7A68"/>
-            </linearGradient>
-          </defs>
-          <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="url(#bm1)"/>
-          <circle cx="14" cy="15" r="4.2" fill="#FFFFFF" opacity="0.95"/>
-          <circle cx="26" cy="14" r="2.6" fill="#FFFFFF" opacity="0.7"/>
-          <circle cx="25" cy="26" r="5" fill="#FFFFFF" opacity="0.9"/>
-          <circle cx="13" cy="27" r="2.4" fill="#FFFFFF" opacity="0.65"/>
-          <path d="M16.5 18.5 L21.5 22.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-          <path d="M17.5 13 L22.5 13.6" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-name">NET&#8209;ImmunoAtlas</div>
-        <div class="brand-sub">Surfaceome safety · cross-species bridge · peptide immunogenicity</div>
-      </div>
-    </div>
-
-    <nav class="tabs" id="mainTabs" aria-label="Atlas views">
-      <button class="tab is-active" data-view="surfaceome" type="button"><span class="tab-no">01</span> Surfaceome safety</button>
-      <button class="tab" data-view="bridge" type="button"><span class="tab-no">02</span> RIP1&#8209;Tag2 bridge</button>
-      <button class="tab" data-view="epirank" type="button"><span class="tab-no">03</span> NET&#8209;EpiRank</button>
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#hero" aria-label="NET-ImmunoAtlas home">
+      <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="7" fill="#14161A"/>
+        <circle cx="9" cy="13" r="3.4" fill="#2E5BFF"/>
+        <circle cx="17.5" cy="8.5" r="2.1" fill="#0F9D8C"/>
+        <circle cx="17.5" cy="17.5" r="2.1" fill="#E19000"/>
+      </svg>
+      <span class="brand-txt">NET-ImmunoAtlas</span>
+    </a>
+    <nav class="path" id="pathNav" aria-label="Atlas path">
+      <a class="step-link" href="#ch-safety" data-step="1"><span class="p-num">01</span><span class="p-name">Safety</span></a>
+      <a class="step-link" href="#ch-mouse" data-step="2"><span class="p-num">02</span><span class="p-name">Mouse</span></a>
+      <a class="step-link" href="#ch-vaccine" data-step="3"><span class="p-num">03</span><span class="p-name">Vaccine</span></a>
+      <a class="step-link" href="#ch-model" data-step="4"><span class="p-num">04</span><span class="p-name">Model</span></a>
     </nav>
-
-    <div class="topbar-right">
-      <button class="btn btn-ghost top-btn" id="tourStart" type="button">Guided tour</button>
-      <button class="btn btn-ghost top-btn" id="glossaryBtn" type="button">Glossary</button>
-      <span class="author-pill" title="Author attribution">
-        <span class="author-dot"></span>A. Z. Abdelaal, MBBCh, PGD <span class="sep">·</span> github.com/DrGM87
-      </span>
+    <div class="top-actions">
+      <button class="btn ghost sm" id="glossaryBtn" type="button">Glossary</button>
     </div>
-  </header>
+  </div>
+  <div class="path-line" aria-hidden="true"><i id="pathFill"></i></div>
+</header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          Teaching atlas for neuroendocrine tumours
-        </div>
-        <h1>Where to hit a NET <span class="grad">without hitting the patient.</span></h1>
-        <p class="lede">
-          A guided atlas built from 245 human tumour transcriptomes and 22 staged mouse tumours. It answers three linked
-          questions: which surface targets are safe to attack, which human targets can be tested in the standard
-          RIP1&#8209;Tag2 mouse, and which peptides make good vaccine candidates. Every chart carries its own explanation.
-        </p>
-        <div class="hero-tags">
-          <span class="htag">GSE98894 · 212 GEP&#8209;NET</span>
-          <span class="htag">GSE118014 · 33 PanNET</span>
-          <span class="htag">GSE73514 · 22 RIP1&#8209;Tag2</span>
-          <span class="htag">GTEx v10 · 68 tissues</span>
-          <span class="htag">ESM&#8209;2 650M + MHCflurry 2.1.2</span>
-        </div>
-        <div class="hero-actions">
-          <button class="btn btn-primary" id="tourStart2" type="button">Start guided tour</button>
-          <button class="btn btn-ghost" id="glossaryBtn2" type="button">Open glossary</button>
-        </div>
+<main>
+  <!-- ===================================================== HERO -->
+  <section class="hero wrap" id="hero">
+    <div class="hero-copy reveal">
+      <p class="eyebrow"><span class="sq"></span>GEP-NET &middot; CAR-NK &middot; cancer vaccine &middot; open data</p>
+      <h1>Can we target a NET <span class="hl">safely</span>?</h1>
+      <p class="hero-lede">Three questions decide whether a surface target or a peptide vaccine can reach the clinic. Each step below is one question, one chart, one answer. Drag the model to start.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#ch-safety">Start the path
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn ghost" href="#ch-vaccine" data-goto-scorer>Peptide scorer</a>
       </div>
-      <div class="hero-side">
-        <div class="lens-label">Consortium quick lenses</div>
-        <div class="lens-grid" id="lensButtons">
-          <button class="lens is-active" data-lens="1" type="button">
-            <span class="lens-k">Lens 1</span>
-            <span class="lens-t">CAR&#8209;NK target and vital&#8209;organ window</span>
-            <span class="lens-c">Antwerp · IDIBELL · SGS</span>
-          </button>
-          <button class="lens" data-lens="2" type="button">
-            <span class="lens-k">Lens 2</span>
-            <span class="lens-t">SSTR2 dendritic&#8209;cell epitope discovery</span>
-            <span class="lens-c">Erasmus MC · myNEO · SGS</span>
-          </button>
-          <button class="lens" data-lens="3" type="button">
-            <span class="lens-k">Lens 3</span>
-            <span class="lens-t">Multi&#8209;antigen TIL and immune resistance</span>
-            <span class="lens-c">LUM Bari · ICR London · SGS</span>
-          </button>
-        </div>
-        <div class="lens-callout" id="lensCallout" hidden>
-          <div class="lens-callout-body">
-            <span class="lens-callout-title" id="lensCalloutTitle"></span>
-            <span id="lensCalloutText"></span>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="scene-card" id="heroSceneCard">
+        <div class="scene-cap"><b>SSTR2</b><span>AlphaFold model &middot; EpiRank hotspots</span></div>
+        <div id="heroProtein3d" class="scene3d hero-scene" aria-label="Rotating 3D model of the SSTR2 receptor with EpiRank hotspots"></div>
+        <div class="scene-hint" id="heroSceneHint">Drag to orbit &middot; click a lit residue for its card</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="hero-stats reveal" id="heroStats"></div>
+  </div>
+
+  <!-- ===================================================== STEP 01 SAFETY -->
+  <section class="chapter wrap" id="ch-safety" data-step="1">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">01</div>
+      <div class="ch-titles">
+        <p class="kicker">Safety &middot; the surfaceome</p>
+        <h2>Which surface protein leaves healthy organs alone?</h2>
+        <p class="ch-lede">One bubble per candidate gene. A CAR-NK cell kills every cell it can reach, so the target must be loud in the tumour and quiet in the organs you cannot spare.</p>
+      </div>
+    </header>
+
+    <div class="grid cols-3-2">
+      <figure class="card chart-card reveal span-3" id="cardWindow">
+        <figcaption class="chart-head">
+          <div>
+            <h3>Therapeutic window</h3>
+            <p class="chart-sub" id="subWindow">PanNET &middot; 113 tumours &middot; 9 vital organs</p>
           </div>
-          <button class="link-btn" id="clearLens" type="button">Clear lens</button>
+          <div class="tools">
+            <div class="seg" id="cohortSeg" role="group" aria-label="Tumour cohort">
+              <button type="button" data-cohort="PanNET" class="is-on">PanNET</button>
+              <button type="button" data-cohort="siNET">siNET</button>
+              <button type="button" data-cohort="rNET">rNET</button>
+              <button type="button" data-cohort="GSE118014">GSE118014</button>
+            </div>
+            <button type="button" class="chip toggle" id="btnWindow3d" aria-pressed="false">3D view</button>
+            <button type="button" class="info-btn" data-info="infoWindow" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoWindow" hidden>
+          <b>What it is:</b> one bubble per gene. <b>X</b> = highest expression in any of the nine <button class="term" data-term="tier1">vital organs</button> (<button class="term" data-term="gtex">GTEx</button>). <b>Y</b> = median expression in the chosen tumour cohort. <b>Size</b> = share of tumours reading above 3.0. <b>Colour</b> = risk tier.
+          <b>How to read it:</b> top-left is the safe window - high in tumour, low in vital organs. The amber line is 2.5 on the organ axis; the red line is 4.5; the dashed horizontal line is 3.0 on the tumour axis. Click a bubble for the gene card, or switch to <b>3D view</b> to add the percent-positive axis.
         </div>
-      </div>
-    </section>
+        <div class="plot" id="plotWindow"></div>
+        <div class="scene-wrap" id="window3d" hidden>
+          <div id="sceneWindow" class="scene3d window-scene" aria-label="3D scatter of candidate genes"></div>
+          <div class="scene-legend" id="sceneWindowLegend"></div>
+          <div class="scene-hint">Drag to orbit &middot; scroll to zoom &middot; click a sphere for the gene card</div>
+        </div>
+      </figure>
 
-    <section class="kpi-row" id="kpiRow" aria-label="Headline numbers">
-      <div class="kpi is-loading"><div class="kpi-label">Loading atlas</div><div class="kpi-value">...</div></div>
-    </section>
-
-    <div class="source-banner" id="sourceBanner">
-      <span class="dot-emerald"></span> <span id="sourceText">Loading precomputed artifacts</span>
-      <span class="source-right" id="sourceStamp"></span>
+      <figure class="card chart-card reveal span-2" id="cardRank">
+        <figcaption class="chart-head">
+          <div>
+            <h3>Best windows</h3>
+            <p class="chart-sub">Therapeutic Window Score, 0 to 100</p>
+          </div>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoRank" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoRank" hidden>
+          <b>What it is:</b> the <button class="term" data-term="tws">Therapeutic Window Score</button> for every gene in the chosen cohort: 0.60 &times; window + 0.30 &times; percent positive + 0.10 &times; has an <button class="term" data-term="ectodomain">ectodomain</button>, scaled 0 to 100. <b>How to read it:</b> longer bar, more selective. Click a bar for the gene card.
+        </div>
+        <div class="plot" id="plotRank"></div>
+      </figure>
     </div>
 
-    <!-- ================================================================== -->
-    <!-- START HERE: ORIENTATION FOR MEDICAL STUDENTS                       -->
-    <!-- ================================================================== -->
-    <section class="primer" id="primer" aria-label="Start here orientation">
-      <div class="primer-head">
-        <div class="view-kicker">Start here · 2-minute orientation</div>
-        <h2>What this atlas is, in plain language</h2>
-        <p class="primer-lede">
-          A neuroendocrine tumour (NET) is a cancer of hormone-making cells, most often in the gut or pancreas. Surgery
-          is the main cure; once it has spread, options are limited. Two new kinds of treatment both depend on
-          <button class="term" data-term="surface-antigen" type="button">surface proteins</button> on the tumour:
-          <b>cell therapies</b> (immune cells engineered to recognise a surface protein) and <b>vaccines</b> (short
-          peptides that teach T cells to find the tumour). This atlas works through the evidence for both, one question
-          at a time. No login is needed, and every term with a dotted underline opens a glossary definition.
-        </p>
-      </div>
+    <div class="insight-row reveal" id="safetyInsights"></div>
 
-      <div class="primer-grid">
-        <article class="concept">
-          <div class="concept-no">1</div>
-          <h3>The disease</h3>
-          <p>
-            GEP&#8209;NETs arise in the <b>g</b>astro<b>e</b>ntero&#8209;<b>p</b>ancreatic system: pancreas (PanNET),
-            small intestine (siNET) and rectum (rNET). They are usually slow-growing, but about one in three has already
-            spread to the liver at diagnosis. Diagnoses rest on markers such as
-            <button class="term" data-term="sstr2" type="button">SSTR2</button> (somatostatin receptor 2, also the target
-            of the classic DOTATATE PET scan), synaptophysin and chromogranin A.
-          </p>
-        </article>
-        <article class="concept">
-          <div class="concept-no">2</div>
-          <h3>The safety problem</h3>
-          <p>
-            A <button class="term" data-term="car-nk" type="button">CAR&#8209;NK cell</button> carries a sensor
-            (<button class="term" data-term="scfv" type="button">scFv</button>) that locks onto one surface protein.
-            Most proteins thought of as "tumour targets" also appear, at lower levels, on normal cells. Killing those
-            normal cells is called <button class="term" data-term="on-target" type="button">on-target, off-tumour
-            toxicity</button>. The first question is therefore not "is the target in the tumour?" but "where else is
-            it?".
-          </p>
-        </article>
-        <article class="concept">
-          <div class="concept-no">3</div>
-          <h3>The mouse test</h3>
-          <p>
-            Before any therapy reaches patients it is tested in mice. The
-            <button class="term" data-term="rip1-tag2" type="button">RIP1&#8209;Tag2</button> mouse develops islet
-            tumours in five stages, from normal islets to insulinoma and liver metastases. A binder made for a human
-            protein only works in that mouse if the mouse protein looks the same from the outside. That is what the
-            cross-species bridge measures.
-          </p>
-        </article>
-        <article class="concept">
-          <div class="concept-no">4</div>
-          <h3>How T cells see a peptide</h3>
-          <p>
-            T cells do not see whole proteins. They inspect short peptides (8 to 11 amino acids) carried on the cell
-            surface by <button class="term" data-term="mhc-class-i" type="button">MHC class I</button> molecules, which
-            in humans are called <button class="term" data-term="hla" type="button">HLA</button>. A good vaccine peptide
-            binds strongly, is processed and presented well, and looks foreign to T cells. View 03 scores every
-            candidate peptide on all three.
-          </p>
-        </article>
-      </div>
-
-      <div class="primer-questions">
-        <article class="qcard">
-          <div class="qcard-k">Question 1 · Safety</div>
-          <h3>Can a therapy hit this NET target and spare the patient?</h3>
-          <p>Learn to read the therapeutic window: tumour expression against vital-organ expression, and what the 0 to 100 score hides.</p>
-          <button class="btn btn-primary" type="button" data-goto-view="surfaceome">Open View 01 · Surfaceome safety</button>
-        </article>
-        <article class="qcard">
-          <div class="qcard-k">Question 2 · Translation</div>
-          <h3>Will the human target work in the RIP1&#8209;Tag2 mouse?</h3>
-          <p>Compare five tumour stages in the mouse with the human protein sequence, and see why SSTR2 loops ECL1 and ECL2 are a special case.</p>
-          <button class="btn btn-primary" type="button" data-goto-view="bridge">Open View 02 · RIP1&#8209;Tag2 bridge</button>
-        </article>
-        <article class="qcard">
-          <div class="qcard-k">Question 3 · Vaccine</div>
-          <h3>Which peptide should teach T cells to see the tumour?</h3>
-          <p>Read a peptide score made of three parts: MHC presentation, predicted T-cell recognition, and coverage across 12 HLA supertypes.</p>
-          <button class="btn btn-primary" type="button" data-goto-view="epirank">Open View 03 · NET&#8209;EpiRank</button>
-        </article>
-      </div>
-
-      <div class="primer-guide">
-        <span class="pg-title">How to study this atlas</span>
-        <span class="pg-step"><b>1</b> Read the four concepts above.</span>
-        <span class="pg-step"><b>2</b> Click <b>Start guided tour</b> above for a 9-step walk through every chart.</span>
-        <span class="pg-step"><b>3</b> Work through Views 01, 02 and 03 in order. Each chart has its own "What it is / How to read it / What it means" strip.</span>
-      </div>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- VIEW 1: SURFACEOME SAFETY                                          -->
-    <!-- ================================================================== -->
-    <section class="view" id="view-surfaceome" aria-label="Surfaceome safety">
-
-      <div class="view-head">
+    <figure class="card chart-card reveal" id="cardHeat">
+      <figcaption class="chart-head">
         <div>
-          <div class="view-kicker">View 01 · Clinical translation filter</div>
-          <h2>CAR&#8209;NK surfaceome and first&#8209;in&#8209;human window</h2>
-          <p class="view-sub">28 surface antigens, NK ligands and checkpoint molecules across human GEP&#8209;NET subtypes versus GTEx vital organs. Bubble size carries tumour positivity; colour carries the safety tier.</p>
+          <h3>Tumour against the body atlas</h3>
+          <p class="chart-sub">Median log2 expression &middot; 4 tumour cohorts &middot; 9 vital organs &middot; 7 reference tissues</p>
         </div>
-        <div class="view-controls">
-          <div class="seg" id="cohortSeg" role="tablist" aria-label="Tumour cohort">
-            <button class="seg-btn is-active" data-cohort="PanNET" type="button">PanNET · n=113</button>
-            <button class="seg-btn" data-cohort="siNET" type="button">siNET · n=81</button>
-            <button class="seg-btn" data-cohort="rNET" type="button">rNET · n=18</button>
-            <button class="seg-btn" data-cohort="GSE118014" type="button">GSE118014 · n=33</button>
-          </div>
+        <div class="tools">
+          <button type="button" class="info-btn" data-info="infoHeat" aria-label="How to read this chart" aria-expanded="false">?</button>
         </div>
+      </figcaption>
+      <div class="howto" id="infoHeat" hidden>
+        <b>What it is:</b> rows are genes, sorted by the score on the right (top = best window). The first four columns are tumours; the rest are normal organs. Dark = more RNA. <b>How to read it:</b> a good target is dark under the four tumour headers and pale across the organ block. Compare CDH17 near the top with CHGA or CD47 below. Click a row for the gene card.
       </div>
+      <div class="plot plot-tall" id="plotHeat"></div>
+    </figure>
 
-      <div class="learn-card">
-        <div class="learn-card-head">
-          <span class="learn-badge">Learning goals</span>
-          <span class="learn-q">The question: can a cell therapy recognise a NET antigen while sparing the patient?</span>
-        </div>
-        <ul class="learn-list">
-          <li>Explain why <b>on-target, off-tumour toxicity</b> is the central safety risk for CAR&#8209;NK therapy.</li>
-          <li>Read a scatter plot of tumour expression against vital-organ expression, and name the safe quadrant.</li>
-          <li>Break the 0 to 100 <button class="term" data-term="tws" type="button">Therapeutic Window Score</button> into its three parts and say which gene wins, and why.</li>
-          <li>Use a heatmap to distinguish a tumour-selective antigen from a promiscuous one.</li>
-        </ul>
-        <div class="learn-terms">
-          <span class="lt-label">Key terms</span>
-          <button class="term" data-term="gep-net" type="button">GEP-NET</button>
-          <button class="term" data-term="car-nk" type="button">CAR-NK</button>
-          <button class="term" data-term="on-target" type="button">on-target off-tumour toxicity</button>
-          <button class="term" data-term="gtex" type="button">GTEx</button>
-          <button class="term" data-term="tws" type="button">Therapeutic Window Score</button>
-        </div>
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerSafety"></p>
+      <a class="btn primary next" href="#ch-mouse">Next: the mouse test
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== STEP 02 MOUSE -->
+  <section class="chapter wrap" id="ch-mouse" data-step="2">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">02</div>
+      <div class="ch-titles">
+        <p class="kicker">Translation &middot; RIP1-Tag2</p>
+        <h2>Will it work in the mouse that grows the same tumour?</h2>
+        <p class="ch-lede">The RIP1-Tag2 mouse is the standard test bed for pancreatic NETs. A binder only carries over if the mouse gene is switched on in tumours and its outside looks like the human one.</p>
       </div>
+    </header>
 
-      <article class="card card-scatter">
-        <div class="card-head">
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardTraj">
+        <figcaption class="chart-head">
           <div>
-            <h3>Therapeutic window: tumour signal against vital&#8209;organ liability</h3>
-            <p class="card-sub">28 genes, 9 vital organs, one dot per gene. Hover for exact numbers, click any bubble for that gene's evidence card.</p>
+            <h3>Five stages of RIP1-Tag2</h3>
+            <p class="chart-sub">median log2 expression &middot; n = 3, 3, 3, 5, 8 mice</p>
           </div>
-          <div class="role-chips" id="roleChips" aria-label="Filter by role"></div>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoTraj" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoTraj" hidden>
+          <b>What it is:</b> the five stages of the <button class="term" data-term="rip1-tag2">RIP1-Tag2 mouse</button>, from normal islet to liver metastasis; the <button class="term" data-term="angiogenic">angiogenic switch</button> is shaded. <b>Y</b> = median log2 expression of each mouse gene. <b>How to read it:</b> a line that is already high at the insulinoma stage is switched on by the time a therapy would be tested. Toggle the chips below the chart.
         </div>
-        <div class="learn-strip">
-          <div class="ls-cell"><span class="ls-tag">What it is</span><p>Each bubble is one gene. Its position compares how much the gene is switched on in tumour samples with how much it is switched on in the most dangerous normal organ.</p></div>
-          <div class="ls-cell"><span class="ls-tag">How to read it</span><p>x&#8209;axis: highest expression in any of 9 vital organs (heart, brain, lung, liver, kidney, blood; log2 TPM+1, higher means more RNA). y&#8209;axis: median expression in the selected tumour cohort. Bubble size: percentage of tumours that express it. Colour: safety tier.</p></div>
-          <div class="ls-cell"><span class="ls-tag">What it means</span><p>The <b>top-left</b> is the window we want: high in tumour, low in vital organs. To the right of the amber line (2.5) some normal organ also reads the gene; right of the red line (4.5) is high-risk territory. Dashed horizontal line at 3.0 marks "positive". The pale green box is the safe quadrant.</p></div>
-        </div>
-        <div class="chart chart-tall" id="chartWindow" role="img" aria-label="Therapeutic window scatter plot"></div>
-        <div class="legend-row">
-          <span><i class="lg-dot" style="background:#0B7A68"></i>Clean vital window</span>
-          <span><i class="lg-dot" style="background:#D97706"></i>Moderate caution (2.5 to 4.5)</span>
-          <span><i class="lg-dot" style="background:#E04F33"></i>High off-tumour risk (above 4.5)</span>
-          <span><i class="lg-dot" style="background:#94A3B8"></i>Not scored</span>
-          <span class="lg-hint">Bubble size = % of tumours positive</span>
-        </div>
-      </article>
+        <div class="plot" id="plotTraj"></div>
+        <div class="chips" id="trajChips" role="group" aria-label="Genes to show"></div>
+      </figure>
 
-      <div class="grid-12">
-        <article class="card span-8">
-          <div class="card-head">
-            <div>
-              <h3>Antigen expression across tumours and normal tissues</h3>
-              <p class="card-sub">Rows ordered by CAR&#8209;NK Therapeutic Window Score in <span id="heatCohortName">PanNET</span>. Four tumour columns (blue header) sit beside 16 normal GTEx tissues.</p>
-            </div>
-            <div class="heat-scale-note"><span class="scale-swatch"></span> low to high</div>
-          </div>
-          <div class="learn-strip">
-            <div class="ls-cell"><span class="ls-tag">What it is</span><p>A grid of 28 genes (rows) by 20 tissue or tumour columns. Dark blue means the gene is switched on; near white means it is essentially off.</p></div>
-            <div class="ls-cell"><span class="ls-tag">How to read it</span><p>The first four columns are tumours (GSE98894 log2 CPM+1; GSE118014 log2 TPM+1). The next nine are vital organs; the last seven are GI and endocrine reference tissues. Compare a row across columns: a safe target is dark under the blue header and pale under "Tier-1 vital organs".</p></div>
-            <div class="ls-cell"><span class="ls-tag">What it means</span><p>Rows with tumour colour but no organ colour are candidates. Rows that are dark everywhere (for example CD47 or NCAM1 in brain) explain why most "tumour" antigens fail the safety test.</p></div>
-          </div>
-          <div class="chart chart-heat" id="chartHeatmap" role="img" aria-label="Gene by tissue heatmap"></div>
-        </article>
-
-        <aside class="card span-4">
-          <div class="card-head">
-            <div>
-              <h3>Top CAR&#8209;NK candidates</h3>
-              <p class="card-sub">Ranked by Therapeutic Window Score in <span id="topCohortName">PanNET</span>. Click a gene for its full card.</p>
-            </div>
-          </div>
-          <ol class="top-list" id="topCandidates"></ol>
-          <div class="tws-formula">
-            <div class="tws-formula-title">How the 0 to 100 score is built</div>
-            <div class="tws-formula-row"><span class="fdot f-blue"></span>60% tumour-versus-organ window</div>
-            <div class="tws-formula-row"><span class="fdot f-teal"></span>30% % of tumours positive</div>
-            <div class="tws-formula-row"><span class="fdot f-amber"></span>10% has an ectodomain</div>
-          </div>
-          <p class="learn-mini"><b>Why these weights?</b> The window carries most of the score because safety drives the decision. Positivity keeps genes that are only switched on in a minority of tumours from ranking high. The ectodomain bonus is small: a surface target must be reachable from outside the cell.</p>
-        </aside>
-      </div>
-
-      <article class="card">
-        <div class="card-head">
+      <figure class="card chart-card reveal" id="cardQuad">
+        <figcaption class="chart-head">
           <div>
-            <h3>Target scorecard</h3>
-            <p class="card-sub">All 28 panel genes. Click any column header to sort, click a row for the full evidence card. <span id="scoreCount" class="count-pill"></span></p>
+            <h3>One binder for two species?</h3>
+            <p class="chart-sub">ectodomain identity vs expression in insulinoma</p>
           </div>
-          <div class="table-tools">
-            <input class="search" id="geneSearch" type="search" placeholder="Search gene, role, tissue" aria-label="Search scorecard">
-            <button class="btn btn-ghost" id="downloadScorecard" type="button">Download CSV</button>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoQuad" aria-label="How to read this chart" aria-expanded="false">?</button>
           </div>
+        </figcaption>
+        <div class="howto" id="infoQuad" hidden>
+          <b>What it is:</b> one dot per gene with a measurable human and mouse <button class="term" data-term="ectodomain">ectodomain</button>. <b>X</b> = percent of identical amino acids across the whole ectodomain. <b>Y</b> = expression in RIP1-Tag2 insulinomas. <b>How to read it:</b> right of 85% and above 5.0 is the top-right corner: one <button class="term" data-term="scfv">scFv</button> can serve both species. Left of 85% but expressed: build a mouse-specific surrogate. Below 5.0: xenograft only.
         </div>
-        <div class="learn-mini-block">
-          <p class="learn-mini"><b>What each row is:</b> one gene from the 28-gene panel. <b>TWS</b> is the Therapeutic Window Score for the cohort chosen above (higher is safer). <b>Max vital organ</b> names the organ that reads the gene most strongly. <b>Safety flag</b> turns that into a colour: green below 2.5, amber 2.5 to 4.5, red above 4.5. <b>Replication rho</b> is the rank correlation of the 28 genes between the two independent human PanNET cohorts (0.73, strong agreement).</p>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table" id="scorecardTable">
-            <thead id="scorecardHead"></thead>
-            <tbody id="scorecardBody"></tbody>
-          </table>
-        </div>
-      </article>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- VIEW 2: RIP1-TAG2 BRIDGE                                           -->
-    <!-- ================================================================== -->
-    <section class="view is-hidden" id="view-bridge" aria-label="RIP1-Tag2 translational bridge">
-
-      <div class="view-head">
-        <div>
-          <div class="view-kicker">View 02 · Cross&#8209;species translation</div>
-          <h2>RIP1&#8209;Tag2 to human PanNET bridge</h2>
-          <p class="view-sub">Stage&#8209;resolved murine expression (GSE73514, 22 samples, five stages) paired with exact UniProt extracellular ectodomain identity between human and mouse orthologs.</p>
-        </div>
-        <div class="view-controls">
-          <button class="btn btn-ghost" id="bridgeSelectAll" type="button">Plot all assayed genes</button>
-          <button class="btn btn-ghost" id="bridgeSelectDefault" type="button">Reset selection</button>
-        </div>
-      </div>
-
-      <div class="learn-card">
-        <div class="learn-card-head">
-          <span class="learn-badge">Learning goals</span>
-          <span class="learn-q">The question: will the target I chose in human cells also work in the standard mouse model?</span>
-        </div>
-        <ul class="learn-list">
-          <li>Describe the five RIP1&#8209;Tag2 stages and what each represents in a mouse pancreas.</li>
-          <li>Explain what an <button class="term" data-term="ectodomain" type="button">ectodomain</button> is and why its sequence identity decides whether one binder works in both species.</li>
-          <li>Read the quadrant plot: identity against mouse tumour expression, and the three verdict labels.</li>
-          <li>Explain the SSTR2 discovery: why ECL1 and ECL2 (100% identical) matter even though the whole ectodomain is only 84% identical.</li>
-        </ul>
-        <div class="learn-terms">
-          <span class="lt-label">Key terms</span>
-          <button class="term" data-term="rip1-tag2" type="button">RIP1-Tag2</button>
-          <button class="term" data-term="ectodomain" type="button">ectodomain</button>
-          <button class="term" data-term="ecl" type="button">ECL (extracellular loop)</button>
-          <button class="term" data-term="ortholog" type="button">ortholog</button>
-          <button class="term" data-term="identity" type="button">sequence identity</button>
-        </div>
-      </div>
-
-      <div class="grid-12">
-        <article class="card span-8">
-          <div class="card-head">
-            <div>
-              <h3>Five&#8209;stage RIP1&#8209;Tag2 trajectory</h3>
-              <p class="card-sub">Stage medians (log2 RMA). Toggle genes below; hover for values. Dashed stage band marks the angiogenic switch.</p>
-            </div>
-          </div>
-          <div class="learn-strip">
-            <div class="ls-cell"><span class="ls-tag">What it is</span><p>How strongly each mouse gene reads at five points along the road from a normal islet to an insulinoma that has spread to the liver, in 22 RIP1&#8209;Tag2 mice.</p></div>
-            <div class="ls-cell"><span class="ls-tag">How to read it</span><p>Each line is one mouse gene; each dot is the median for that stage (n = 3, 3, 3, 5, 8). A line that rises with stage turns on during tumour progression; a flat line is unchanged. The pale band is the angiogenic switch (stage 3), when the tumour recruits new blood vessels.</p></div>
-            <div class="ls-cell"><span class="ls-tag">What it means</span><p>A target that rises at the insulinoma stage is present when a therapy would be given. A target that is absent in the mouse (blank or flat low line) can only be studied in human xenografts carried by immune-deficient NSG mice.</p></div>
-          </div>
-          <div class="chip-wrap" id="trajectoryChips"></div>
-          <div class="chart chart-tall" id="chartTrajectory" role="img" aria-label="RIP1-Tag2 five-stage trajectory chart"></div>
-        </article>
-
-        <aside class="card span-4">
-          <div class="card-head">
-            <div>
-              <h3>Progression design</h3>
-              <p class="card-sub">GSE73514, Affymetrix MoGene 1.0 ST (GPL6246).</p>
-            </div>
-          </div>
-          <div class="stage-stack" id="stageStack"></div>
-          <p class="learn-mini"><b>How to read it:</b> five boxes, in time order. Each box is one stage of tumour development in the RIP1&#8209;Tag2 mouse, with a plain description and the number of mice sampled (n). The amber box is the angiogenic switch.</p>
-          <div class="mini-note">
-            <b>Array coverage.</b> Mouse NKG2D ligands (Raet1e, H60a, Ulbp1) and H2&#8209;T23 are not represented on GPL6246; their rows stay blank on purpose rather than being imputed.
-          </div>
-        </aside>
-      </div>
-
-      <div class="grid-12">
-        <article class="card span-7">
-          <div class="card-head">
-            <div>
-              <h3>Cross&#8209;species scFv quadrant</h3>
-              <p class="card-sub">Each bubble is a human protein and its mouse ortholog. Click a bubble for its bridge card.</p>
-            </div>
-          </div>
-          <div class="learn-strip">
-            <div class="ls-cell"><span class="ls-tag">What it is</span><p>Can the same scFv (the targeting arm of a CAR or bispecific) recognise both the human and the mouse version of a protein? The x&#8209;axis is how alike the two proteins are on the outside; the y&#8209;axis is how much the mouse gene reads in insulinomas.</p></div>
-            <div class="ls-cell"><span class="ls-tag">How to read it</span><p>x: percent of identical amino-acid letters in the extracellular domain (global alignment). y: RIP1&#8209;Tag2 insulinoma median (log2 RMA; above 5.0 counts as expressed). Bubble size: human PanNET median. Colour: verdict.</p></div>
-            <div class="ls-cell"><span class="ls-tag">What it means</span><p>Right of the 85% line and above 5.0: a single cross-reactive scFv can be tested in both species ("Cross-Reactive scFv Candidate"). Left of the line: expressed in mice but build a mouse-specific surrogate binder. Below the line: the target is effectively human xenograft only.</p></div>
-          </div>
-          <div class="chart chart-tall" id="chartQuadrant" role="img" aria-label="Cross-species scFv quadrant chart"></div>
-        </article>
-
-        <article class="card span-5">
-          <div class="card-head">
-            <div>
-              <h3>SSTR2 domain discovery</h3>
-              <p class="card-sub">Human P30874 against mouse P30875, four extracellular domains. Click a domain to see the aligned letters.</p>
-            </div>
-          </div>
-          <div class="domain-pills" id="sstr2DomainPills"></div>
-          <div class="seq-align" id="domainAlign"></div>
-          <div class="discovery-banner">
-            <span class="disc-icon">↗</span>
-            <span id="discoveryText"><b>ECL1 and ECL2 are 100.0% identical</b> between human and mouse (ECD1 67.4%, ECL3 90.0%). Whole&#8209;ectodomain identity is 84.0%, just under the 85% rule: a loop&#8209;directed ECL1/ECL2 scFv is the cross&#8209;reactive design route, while the full ectodomain is flagged as requiring a murine surrogate.</span>
-          </div>
-          <p class="learn-mini"><b>Why this matters:</b> a receptor like SSTR2 snakes through the membrane seven times. Only its loops and tail face the outside world. If a loop has the same letters in both species, an antibody raised against that loop should stick to both. The overall ectodomain average hides that: the N&#8209;terminus (ECD1) differs at 14 of 43 positions, pulling the total below the 85% cutoff.</p>
-        </article>
-      </div>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>DC3 translational verdict</h3>
-            <p class="card-sub">CAR targets classified from ectodomain identity and RIP1&#8209;Tag2 expression. Click a row for the gene bridge card.</p>
-          </div>
-        </div>
-        <div class="learn-mini-block">
-          <p class="learn-mini"><b>Three verdicts.</b> <b>Cross-reactive scFv:</b> identity 85% or more and expressed in the mouse tumour, so one binder covers both species. <b>Murine surrogate:</b> expressed in both species but identity under 85%, so a mouse-specific binder is needed. <b>NSG xenograft only:</b> too little expression in RIP1&#8209;Tag2, or no mouse counterpart, so testing is limited to human tumours grown in immune-deficient mice.</p>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table" id="bridgeTable">
-            <thead>
-              <tr>
-                <th>Gene</th><th>Human / mouse</th><th>Ectodomain identity</th><th>RIP1&#8209;Tag2 insulinoma</th>
-                <th>Human PanNET median</th><th>Human % positive</th><th>Verdict</th>
-              </tr>
-            </thead>
-            <tbody id="bridgeTableBody"></tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Human progression check: GSE73339 primary versus metastasis</h3>
-            <p class="card-sub">29 human PanNET samples (20 primary, 9 metastasis). Dumbbells connect primary to metastasis medians for selected genes.</p>
-          </div>
-          <div class="chip-wrap chip-inline" id="progressionChips"></div>
-        </div>
-        <div class="learn-mini-block">
-          <p class="learn-mini"><b>Why human data sit beside mouse data.</b> The mouse model is a tool, not the endpoint. This chart repeats the stage question in real patients: for each gene, does expression rise or fall when a human PanNET becomes a metastasis? A solid dot is the primary tumour median and a hollow dot is the metastasis median. GSE73339 is annotated in GEO as human (Homo sapiens, human Gene 1.0 ST array), so it is used only as the human progression reference.</p>
-        </div>
-        <div class="chart chart-mid" id="chartProgression" role="img" aria-label="Human primary versus metastasis dumbbell chart"></div>
-      </article>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- VIEW 3: NET-EPIRANK                                                -->
-    <!-- ================================================================== -->
-    <section class="view is-hidden" id="view-epirank" aria-label="NET-EpiRank peptide immunogenicity">
-
-      <div class="view-head">
-        <div>
-          <div class="view-kicker">View 03 · Peptide&#8209;MHC immunogenicity</div>
-          <h2>SSTR2 and NET antigen peptide ranker</h2>
-          <p class="view-sub">16,134 peptides (8 to 11 amino acids) from SSTR2 plus six NET antigens, tagged by topology, scored with MHCflurry 2.1.2 presentation and an ESM&#8209;2 (650M) TCR&#8209;immunogenicity model trained on human IEDB class&#8209;I T&#8209;cell assays with leak&#8209;free GroupKFold validation.</p>
-        </div>
-      </div>
-
-      <div class="learn-card">
-        <div class="learn-card-head">
-          <span class="learn-badge">Learning goals</span>
-          <span class="learn-q">The question: which peptide should a vaccine (or T&#8209;cell therapy) use to make T cells see a NET?</span>
-        </div>
-        <ul class="learn-list">
-          <li>Explain how <button class="term" data-term="mhc-class-i" type="button">MHC class I</button> presents a short peptide to a CD8 T cell, and why a peptide must do three things to be a good vaccine.</li>
-          <li>Read an <button class="term" data-term="ic50" type="button">IC50</button> value and a presentation percentile, and say what "strong binder" means.</li>
-          <li>Describe how the ESM&#8209;2 model was trained and evaluated, and what the <button class="term" data-term="auroc" type="button">AUROC</button> does and does not tell you.</li>
-          <li>Combine the three parts of <button class="term" data-term="epirank" type="button">NET&#8209;EpiRank</button>, filter the peptide table, and interpret the live scorer.</li>
-        </ul>
-        <div class="learn-terms">
-          <span class="lt-label">Key terms</span>
-          <button class="term" data-term="hla" type="button">HLA</button>
-          <button class="term" data-term="peptide" type="button">peptide</button>
-          <button class="term" data-term="tcr" type="button">TCR</button>
-          <button class="term" data-term="ic50" type="button">IC50</button>
-          <button class="term" data-term="presentation" type="button">presentation percentile</button>
-          <button class="term" data-term="epirank" type="button">NET-EpiRank</button>
-          <button class="term" data-term="esm2" type="button">ESM-2</button>
-          <button class="term" data-term="mhcflurry" type="button">MHCflurry</button>
-        </div>
-      </div>
-
-      <div class="stat-strip" id="epirankStats"></div>
-      <div class="learn-mini-block" style="margin-top:-6px">
-        <p class="learn-mini"><b>The six tiles above:</b> OOF ROC-AUC and PR-AUC measure ranking quality on peptides held out during training (higher is better; 0.5 = coin flip). The biophysical-only tile repeats the test with just 8 chemistry features, so the gap shows what the ESM&#8209;2 embeddings add. Training peptides is the IEDB benchmark size; peptides scored is the NET library size; fold spread shows the lowest and highest fold AUROC, i.e. how stable the model is across splits.</p>
-      </div>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Model validation: leak&#8209;free GroupKFold by central 5&#8209;mer</h3>
-            <p class="card-sub">Every number here comes from peptides the model never saw during training. Peptides sharing a central 5&#8209;mer never cross folds.</p>
-          </div>
-          <div class="val-meta" id="valMeta"></div>
-        </div>
-        <div class="learn-strip">
-          <div class="ls-cell"><span class="ls-tag">What it is</span><p>A model that predicts whether a short peptide will trigger a human T cell, trained on 30,934 peptides tested in real T&#8209;cell assays (NIH IEDB). Four checks are shown: ROC curve, precision-recall curve, calibration and feature importance.</p></div>
-          <div class="ls-cell"><span class="ls-tag">How to read it</span><p>ROC: true positive rate against false positive rate; the diagonal is a coin flip, the further the blue curve bows up-left the better. AUROC 0.5 = chance, 1.0 = perfect. PR curve: precision against recall, more useful when positives are the minority. Calibration: predicted probability against what actually happened; points on the diagonal mean honest probabilities. Importance bars: which TCR-contact features the tree model leans on.</p></div>
-          <div class="ls-cell"><span class="ls-tag">What it means</span><p>An out-of-fold AUROC of 0.70 means the model ranks a truly immunogenic peptide above a non-immunogenic one about 70% of the time on peptides it has never seen. Useful for triage, not a proof. The biophysical-only row shows how much the protein-language-model embeddings add: 0.59 without ESM-2 against 0.70 with it.</p></div>
-        </div>
-        <div class="grid-4">
-          <div class="chart chart-mini" id="chartRoc" role="img" aria-label="ROC curve"></div>
-          <div class="chart chart-mini" id="chartPr" role="img" aria-label="Precision recall curve"></div>
-          <div class="chart chart-mini" id="chartCalib" role="img" aria-label="Calibration plot"></div>
-          <div class="chart chart-mini" id="chartImportance" role="img" aria-label="Feature importance chart"></div>
-        </div>
-        <details class="explainer">
-          <summary>How the model was built, step by step</summary>
-          <ol class="explain-ol">
-            <li><b>Data.</b> 126,289 human class-I T-cell assays were downloaded from NIH IEDB; 74,323 are clean 8 to 11&#8209;mers from the standard 20 amino acids. Each (peptide, HLA) pair takes the majority label, then each peptide takes its majority across pairs; ties are dropped. 30,934 unique peptides remain (38.4% positive).</li>
-            <li><b>Representation.</b> Each peptide is passed through ESM&#8209;2 (650 million parameters, pretrained on protein sequences by masked language modelling). Three summaries are kept: the mean over the whole peptide, the mean over the central T&#8209;cell-facing residues P4 to P(L&#8209;1), and the maximum. Eight physicochemical numbers (length, hydrophobicity, charge, aromatic fraction, proline, glycine) and 646 simple sequence descriptors (positional one-hot, composition, dipeptides) are added.</li>
-            <li><b>Two heads.</b> Head A compresses the embeddings with PCA to 256 components and trains LightGBM together with the sequence descriptors. Head B trains a small neural network (768, then 192 units) on all features. The two probabilities are averaged.</li>
-            <li><b>Leak-free test.</b> Peptides are split into five folds grouped by the central five amino acids (seq[2:7]), so near-identical peptides never sit on both sides of a split. Predictions on held-out folds give the ROC and PR curves above.</li>
-          </ol>
-        </details>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>SSTR2 residue immunogenicity track</h3>
-            <p class="card-sub">369 residues of human SSTR2 (P30874). Blue: highest NET&#8209;EpiRank of any peptide covering that residue. Violet dashed: highest ESM&#8209;2 TCR probability. Shaded bands: topology.</p>
-          </div>
-          <div class="topo-legend">
-            <span><i class="sw sw-ext"></i>Extracellular</span>
-            <span><i class="sw sw-jux"></i>Juxtamembrane ±5 aa</span>
-            <span><i class="sw sw-tm"></i>Transmembrane</span>
-            <span><i class="sw sw-cyto"></i>Cytoplasmic</span>
-          </div>
-        </div>
-        <div class="learn-strip">
-          <div class="ls-cell"><span class="ls-tag">What it is</span><p>SSTR2 is drawn left to right from residue 1 to 369. The blue line is the best vaccine score found among all peptides that cover each position; the violet dotted line is the best T&#8209;cell-recognition probability.</p></div>
-          <div class="ls-cell"><span class="ls-tag">How to read it</span><p>Seven tall grey strips are the transmembrane helices that cross the cell membrane. Blue strips are extracellular (outside the cell and reachable by antibodies and MHC). Teal strips are the five residues on either side of the membrane. Between the helices, peaks mark spots where many strong peptides overlap: these are the immunogenic hotspots.</p></div>
-          <div class="ls-cell"><span class="ls-tag">What it means</span><p>For a vaccine, a peptide must sit outside the cell to be presented; intracellular peptides (right-hand grey tail, residues 304 to 369) are only relevant if a tumour cell cross-presents them. For a CAR, only the extracellular domains (ECD1, ECL1, ECL2, ECL3) are visible to the binder.</p></div>
-        </div>
-        <div class="chart chart-tall" id="chartResidueTrack" role="img" aria-label="SSTR2 residue immunogenicity track"></div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Domain ribbon explorer</h3>
-            <p class="card-sub">Every residue as one square, coloured by its best NET&#8209;EpiRank. Click a residue to see the peptides that cover it.</p>
-          </div>
-          <div class="ribbon-scale"><span>0</span><span class="ribbon-grad"></span><span>100</span><span class="ribbon-cap">EpiRank</span></div>
-        </div>
-        <p class="learn-mini"><b>How to read it:</b> each row is one topological part of the protein in order along the chain (ECD1, then TM1, ICL1, TM2, ECL1, and so on). Each square is one amino acid, with its single-letter code, coloured from pale blue (score 0) to deep blue (score 100). A subtle white underline marks residues identical in mouse. Click any square and the drawer lists the best peptides covering that position. Hovering gives the exact score, topology and conservation.</p>
-        <div class="ribbon" id="domainRibbon"></div>
-      </article>
-
-      <div class="grid-12">
-        <article class="card span-7">
-          <div class="card-head">
-            <div>
-              <h3>12&#8209;HLA supertype binding heatmap</h3>
-              <p class="card-sub">Top 20 SSTR2 peptides by NET&#8209;EpiRank (rows) against 12 HLA supertypes (columns). Cell text: MHCflurry IC50 in nM. Colour: darker is tighter binding. Click a row for the peptide card.</p>
-            </div>
-          </div>
-          <div class="learn-mini-block">
-            <p class="learn-mini"><b>How to read it:</b> a number in a cell is the predicted IC50, the concentration that gives half-maximal binding; <b>lower means tighter</b>. Under 50 nM the cell is deep blue (strong binder), 50 to 500 nM pale blue (weak or moderate), above 500 nM near white (unlikely to be presented). A row with several blue cells is a promiscuous peptide, meaning it could cover many patients with different HLA types.</p>
-          </div>
-          <div class="chart chart-heat2" id="chartHlaHeatmap" role="img" aria-label="HLA supertype binding heatmap"></div>
-        </article>
-
-        <article class="card span-5 scorer-card">
-          <div class="card-head">
-            <div>
-              <h3>Live peptide scorer</h3>
-              <p class="card-sub">Type any 8 to 14&#8209;amino-acid sequence and choose an HLA. Click "Score peptide".</p>
-            </div>
-          </div>
-          <p class="learn-mini"><b>What happens when you press score:</b> peptides already in the atlas return their exact MHCflurry binding and ESM&#8209;2 immunogenicity numbers. A new sequence is scored with a simpler local model: how often its second residue and its last residue are preferred by the chosen HLA in the training data, plus TCR-contact chemistry. The result is labelled so you always know which model answered.</p>
-          <div class="scorer-form">
-            <input class="seq-input" id="scoreSeq" type="text" maxlength="14" spellcheck="false" autocomplete="off" placeholder="e.g. ALVHWPFGK" aria-label="Peptide sequence">
-            <select class="select" id="scoreAllele" aria-label="HLA allele"></select>
-            <button class="btn btn-primary" id="scoreBtn" type="button">Score peptide</button>
-          </div>
-          <div class="preset-row" id="presetRow"></div>
-          <div class="scorer-result" id="scorerResult" aria-live="polite">
-            <div class="scorer-empty">Pick a preset or type a peptide sequence to score it.</div>
-          </div>
-        </article>
-      </div>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h3>Peptide library</h3>
-            <p class="card-sub">All 1,442 SSTR2 windows plus the top 60 per NET antigen. Sort, filter by topology, length or gene, click a row for the full 12&#8209;allele card. <span id="pepCount" class="count-pill"></span></p>
-          </div>
-          <div class="table-tools">
-            <input class="search" id="pepSearch" type="search" placeholder="Search peptide" aria-label="Search peptides">
-          </div>
-        </div>
-        <div class="learn-mini-block">
-          <p class="learn-mini"><b>Columns, left to right:</b> rank. sequence. gene it comes from. start and end residue. length. <b>Topology</b> (Strict ECD = fully extracellular; Juxtamembrane ±5 = touches the membrane edge; TM / intracellular = inside or spanning the membrane). Best HLA and best IC50 across the 12. IC50 for the allele chosen in the "Allele column" box. <b>ESM-2 pTCR</b> = predicted probability the peptide looks immunogenic to a T cell (0 to 1). <b>Promiscuity</b> = number of the 12 HLA types that bind it under 500 nM. <b>EpiRank</b> = the combined 0 to 100 score.</p>
-        </div>
-        <div class="filter-row">
-          <div class="filter-group">
-            <span class="filter-label">Gene</span>
-            <select class="select" id="pepGene"></select>
-          </div>
-          <div class="filter-group">
-            <span class="filter-label">Topology</span>
-            <div class="chip-set" id="pepDomainChips">
-              <button class="chip is-active" data-domain="All" type="button">All</button>
-              <button class="chip" data-domain="Strict_Extracellular" type="button">Strict ECD</button>
-              <button class="chip" data-domain="Juxtamembrane_Extended_ECD" type="button">Juxtamembrane ±5</button>
-              <button class="chip" data-domain="Transmembrane_Intracellular" type="button">TM / intracellular</button>
-            </div>
-          </div>
-          <div class="filter-group">
-            <span class="filter-label">Length</span>
-            <div class="chip-set" id="pepLengthChips">
-              <button class="chip is-active" data-length="All" type="button">All</button>
-              <button class="chip" data-length="8" type="button">8</button>
-              <button class="chip" data-length="9" type="button">9</button>
-              <button class="chip" data-length="10" type="button">10</button>
-              <button class="chip" data-length="11" type="button">11</button>
-            </div>
-          </div>
-          <div class="filter-group">
-            <span class="filter-label">Allele column</span>
-            <select class="select" id="pepAllele"></select>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table" id="pepTable">
-            <thead id="pepHead"></thead>
-            <tbody id="pepBody"></tbody>
-          </table>
-        </div>
-        <div class="pager" id="pepPager"></div>
-      </article>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-left">
-      <div class="footer-brand">NET&#8209;ImmunoAtlas</div>
-      <div class="footer-note">A. Z. Abdelaal, MBBCh, PGD · github.com/DrGM87 · Open, login&#8209;free teaching and research prototype. Data: NCBI GEO, GTEx v10, UniProtKB, NIH IEDB. Not for clinical use.</div>
+        <div class="plot" id="plotQuad"></div>
+      </figure>
     </div>
-    <div class="footer-right">
-      <span class="foot-pill">Static artifacts · instant load</span>
-      <span class="foot-pill">Modal serverless API · scales to zero</span>
-    </div>
-  </footer>
-</div>
 
-<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-<aside class="drawer" id="detailDrawer" aria-hidden="true" aria-label="Detail card">
+    <figure class="card chart-card reveal" id="cardDomains">
+      <figcaption class="chart-head">
+        <div>
+          <h3>SSTR2: the loop exception</h3>
+          <p class="chart-sub">human vs mouse identity per extracellular domain &middot; the 85% rule as a line</p>
+        </div>
+        <div class="tools">
+          <button type="button" class="info-btn" data-info="infoDomains" aria-label="How to read this chart" aria-expanded="false">?</button>
+        </div>
+      </figcaption>
+      <div class="howto" id="infoDomains" hidden>
+        <b>What it is:</b> SSTR2 has four extracellular domains; bar length = percent <button class="term" data-term="identity">identity</button> between human and mouse. <b>How to read it:</b> the whole ectodomain sits at 84.0%, just under the dashed 85% line, so the rule says "mouse surrogate needed". But the two loops <button class="term" data-term="ecl">ECL1 and ECL2</button> are 100% identical: a binder aimed at those loops should recognise both species. That is the exception worth testing at the bench.
+      </div>
+      <div class="grid cols-5-2 inner">
+        <div class="plot" id="plotDomains"></div>
+        <div class="domain-callout" id="domainCallout">
+          <p class="dc-label">The call</p>
+          <p class="dc-big">ECL1<br>ECL2</p>
+          <p class="dc-sub">15 of 15 and 26 of 26 residues identical in mouse</p>
+          <div class="dc-pills">
+            <span class="pill ok">100% ECL1</span>
+            <span class="pill ok">100% ECL2</span>
+            <span class="pill warn">84% whole ECD</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerMouse"></p>
+      <a class="btn primary next" href="#ch-vaccine">Next: the vaccine peptide
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== STEP 03 VACCINE -->
+  <section class="chapter wrap" id="ch-vaccine" data-step="3">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">03</div>
+      <div class="ch-titles">
+        <p class="kicker">Immunogenicity &middot; NET-EpiRank</p>
+        <h2>Which peptide should a vaccine show to T cells?</h2>
+        <p class="ch-lede">A vaccine works only if a short peptide is presented on <button class="term" data-term="hla">HLA</button> molecules and looks foreign to <button class="term" data-term="tcr">T-cell receptors</button>. The atlas scores every 8 to 11 residue window of seven NET antigens.</p>
+      </div>
+    </header>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardProtein">
+        <figcaption class="chart-head">
+          <div>
+            <h3>SSTR2 in 3D</h3>
+            <p class="chart-sub">AlphaFold model &middot; coloured by topology and EpiRank hotspots</p>
+          </div>
+          <div class="tools">
+            <div class="seg" id="proteinMode" role="group" aria-label="Colour mode">
+              <button type="button" data-mode="hotspot" class="is-on">Hotspots</button>
+              <button type="button" data-mode="conserved">Mouse match</button>
+            </div>
+            <button type="button" class="chip toggle" id="proteinSpin" aria-pressed="true">Pause spin</button>
+            <button type="button" class="info-btn" data-info="infoProtein" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoProtein" hidden>
+          <b>What it is:</b> the <button class="term" data-term="sstr2">SSTR2</button> receptor from AlphaFold, coloured by topology: blue = extracellular loops where a binder can reach, grey = transmembrane helices, violet = intracellular. <b>Hotspots</b> lights the residues covered by the best peptides (bigger, warmer = higher <button class="term" data-term="epirank">NET-EpiRank</button>). <b>Mouse match</b> dots every extracellular residue: teal = identical in mouse, red = different. Drag to orbit; click a lit residue for its card.
+        </div>
+        <div id="protein3d" class="scene3d protein-scene" aria-label="3D model of SSTR2 coloured by topology and peptide hotspots"></div>
+        <div class="scene-legend" id="proteinLegend"></div>
+        <div class="scene-hint">Drag to orbit &middot; scroll to zoom &middot; click a lit residue</div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardResidTrack">
+        <figcaption class="chart-head">
+          <div>
+            <h3>Where the hotspots sit</h3>
+            <p class="chart-sub">SSTR2, residue 1 to 369 &middot; best NET-EpiRank covering each residue</p>
+          </div>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoResidTrack" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoResidTrack" hidden>
+          <b>What it is:</b> the receptor runs left to right. Grey bands are transmembrane helices, blue bands are extracellular loops. The line is the best NET-EpiRank of any 8 to 11 residue window covering that residue; dots mark the peaks. <b>How to read it:</b> a peak inside a blue band is where a vaccine can reach a presented peptide. Click a dot for the residue card.
+        </div>
+        <div class="plot" id="plotResidTrack"></div>
+        <div class="insight-row mini" id="residInsights"></div>
+      </figure>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardHla">
+        <figcaption class="chart-head">
+          <div>
+            <h3>Peptide x HLA binding</h3>
+            <p class="chart-sub">predicted IC50 nM &middot; darker = tighter &middot; top 16 peptides by NET-EpiRank</p>
+          </div>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoHla" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoHla" hidden>
+          <b>What it is:</b> each row is a peptide, each column one of the 12 <button class="term" data-term="hla">HLA</button> supertypes used here. Cell colour and number = predicted <button class="term" data-term="ic50">IC50</button>: darker blue and lower numbers mean tighter binding (under 50 nM strong, under 500 nM weak to moderate). <b>How to read it:</b> a row dark across many columns could cover more patients. Click any cell for the peptide card.
+        </div>
+        <div class="plot plot-hla" id="plotHla"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardTopPep">
+        <figcaption class="chart-head">
+          <div>
+            <h3>Top-ranked peptides</h3>
+            <p class="chart-sub">NET-EpiRank 0 to 100 &middot; seven NET antigens</p>
+          </div>
+          <div class="tools">
+            <button type="button" class="info-btn" data-info="infoTopPep" aria-label="How to read this chart" aria-expanded="false">?</button>
+          </div>
+        </figcaption>
+        <div class="howto" id="infoTopPep" hidden>
+          <b>What it is:</b> the 14 best peptides in the precomputed library (16,134 scored; 420 shipped for browsing). Colour = gene. <b>How to read it:</b> length = NET-EpiRank, a blend of presentation, T-cell probability and HLA coverage. Click a bar for its affinities and mouse match.
+        </div>
+        <div class="plot plot-topPep" id="plotTopPep"></div>
+      </figure>
+    </div>
+
+    <figure class="card chart-card reveal scorer-card" id="cardScorer">
+      <figcaption class="chart-head">
+        <div>
+          <h3>Score a peptide live</h3>
+          <p class="chart-sub">8 to 14 amino acids &middot; pick an HLA type &middot; exact value if it is in the library</p>
+        </div>
+        <div class="tools">
+          <button type="button" class="info-btn" data-info="infoScorer" aria-label="How to read this chart" aria-expanded="false">?</button>
+        </div>
+      </figcaption>
+      <div class="howto" id="infoScorer" hidden>
+        <b>What it is:</b> a scoring form. Sequences already in the library return their exact <button class="term" data-term="mhcflurry">MHCflurry 2.1.2</button> + <button class="term" data-term="esm2">ESM-2</button> values; anything else uses a lighter anchor and chemistry model. <b>How to read it:</b> the ring is the combined NET-EpiRank out of 100; the bars split it into contributions and show affinity across the 12 HLA types.
+      </div>
+      <form class="score-form" id="scoreForm" autocomplete="off">
+        <input type="text" id="scoreSeq" name="sequence" maxlength="14" spellcheck="false" placeholder="e.g. ALVHWPFGK" aria-label="Peptide sequence" inputmode="latin">
+        <select id="scoreAllele" aria-label="HLA type"></select>
+        <button class="btn primary" id="scoreBtn" type="submit">Score</button>
+        <div class="presets" aria-label="Example peptides">
+          <span class="presets-label">Try</span>
+          <button type="button" class="preset" data-seq="ALVHWPFGK" data-allele="HLA-A*02:01">ALVHWPFGK (ECL1)</button>
+          <button type="button" class="preset" data-seq="GRSSCTINW" data-allele="HLA-B*27:05">GRSSCTINW (ECL2)</button>
+          <button type="button" class="preset" data-seq="KANPPAVTF" data-allele="HLA-C*07:02">KANPPAVTF (CDH17)</button>
+        </div>
+      </form>
+      <div id="scoreOut" class="score-out" aria-live="polite"></div>
+    </figure>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerVaccine"></p>
+      <a class="btn primary next" href="#ch-model">Next: how the model was tested
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ===================================================== STEP 04 MODEL -->
+  <section class="chapter wrap" id="ch-model" data-step="4">
+    <header class="ch-head reveal">
+      <div class="ch-index" aria-hidden="true">04</div>
+      <div class="ch-titles">
+        <p class="kicker">Validation &middot; the fine print</p>
+        <h2>How do we know the model holds up?</h2>
+        <p class="ch-lede">The immunogenicity score comes from an ESM-2 language-model head trained on 30,934 peptides from the IEDB and tested on held-out folds that share no central core.</p>
+      </div>
+    </header>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardRoc">
+        <figcaption class="chart-head">
+          <div><h3>ROC curve</h3><p class="chart-sub">true epitopes recovered vs false positives let in</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoRoc" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoRoc" hidden><b>What it is:</b> each point is a threshold on the model's probability: how many real T-cell epitopes it finds (y) for how many false positives it lets in (x). The dashed diagonal is a coin flip. The area under the curve is the headline <button class="term" data-term="auroc">AUROC</button> 0.7035.</div>
+        <div class="plot" id="plotRoc"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardPr">
+        <figcaption class="chart-head">
+          <div><h3>Precision-recall</h3><p class="chart-sub">positive rate 38.4% sets the baseline</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoPr" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoPr" hidden><b>What it is:</b> precision (y: share of called peptides that are real) against recall (x: share of real epitopes found). A coin flip scores the positive rate of 0.384 (dashed); the curve sits well above it, area <button class="term" data-term="auprc">AUPRC</button> 0.6124.</div>
+        <div class="plot" id="plotPr"></div>
+      </figure>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardCalib">
+        <figcaption class="chart-head">
+          <div><h3>Calibration</h3><p class="chart-sub">predicted probability vs observed fraction positive</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoCalib" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoCalib" hidden><b>What it is:</b> predicted probability against the observed fraction of positives in ten equal bins. <b>How to read it:</b> points near the diagonal mean the model's probabilities can be read at face value (<button class="term" data-term="calibration">calibration</button>).</div>
+        <div class="plot" id="plotCalib"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardFolds">
+        <figcaption class="chart-head">
+          <div><h3>Five held-out folds</h3><p class="chart-sub">GroupKFold by central 5-mer</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoFolds" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoFolds" hidden><b>What it is:</b> five folds grouped so peptides sharing the central five amino acids stay in one fold (<button class="term" data-term="groupkfold">GroupKFold</button>). Bar height = AUROC on the held-out fold; the line is the all-peptide out-of-fold result.</div>
+        <div class="plot" id="plotFolds"></div>
+      </figure>
+    </div>
+
+    <div class="grid cols-1-1">
+      <figure class="card chart-card reveal" id="cardParts">
+        <figcaption class="chart-head">
+          <div><h3>What each piece adds</h3><p class="chart-sub">AUROC of each model on the same held-out peptides</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoParts" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoParts" hidden><b>What it is:</b> same test, different models. Pure chemistry (8 features) reaches 0.59; the ESM-2 language-model embeddings add the rest. The blend of the PCA-LightGBM and the MLP heads is the shipped model.</div>
+        <div class="plot" id="plotParts"></div>
+      </figure>
+
+      <figure class="card chart-card reveal" id="cardWeights">
+        <figcaption class="chart-head">
+          <div><h3>Inside NET-EpiRank</h3><p class="chart-sub">the three ingredients and their weights</p></div>
+          <div class="tools"><button type="button" class="info-btn" data-info="infoWeights" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+        </figcaption>
+        <div class="howto" id="infoWeights" hidden><b>What it is:</b> how <button class="term" data-term="epirank">NET-EpiRank</button> is built: 45% how cleanly the peptide is presented on MHC-I (<button class="term" data-term="presentation">presentation</button>), 35% the <button class="term" data-term="ptcr">ESM-2 T-cell probability</button>, 20% how many HLA types bind it (<button class="term" data-term="promiscuity">HLA promiscuity</button>).</div>
+        <div class="plot" id="plotWeights"></div>
+      </figure>
+    </div>
+
+    <footer class="ch-foot reveal">
+      <p class="ch-answer" id="answerModel"></p>
+      <a class="btn ghost next" href="#hero">Back to the top</a>
+    </footer>
+  </section>
+</main>
+
+<footer class="site-footer" id="siteFooter">
+  <div class="wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <p class="sf-brand">NET-ImmunoAtlas</p>
+        <p class="sf-line">Surfaceome safety, the RIP1-Tag2 bridge, and SSTR2 immunogenicity in one teaching atlas. No login, no database, idle cost zero.</p>
+      </div>
+      <div class="sf-col">
+        <p class="sf-label">Data</p>
+        <ul>
+          <li>GSE98894: 212 GEP-NET (PanNET 113, siNET 81, rNET 18)</li>
+          <li>GSE118014: 33 PanNET replication</li>
+          <li>GTEx v10: 68 normal tissues (9 vital)</li>
+          <li>GSE73514: RIP1-Tag2, five stages</li>
+          <li>IEDB: 30,934 T-cell peptides</li>
+          <li>AlphaFold DB: AF-P30874-F1</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <p class="sf-label">Links</p>
+        <ul>
+          <li><a href="https://github.com/DrGM87/net-immunoatlas" rel="noopener">GitHub repository</a></li>
+          <li><a href="https://drgm87.github.io/net-immunoatlas/" rel="noopener">Static mirror</a></li>
+          <li><a href="/api/docs">Scoring API docs</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <p class="sf-label">Author</p>
+        <p class="sf-line">A. Z. Abdelaal, MBBCh, PGD<br>github.com/DrGM87</p>
+      </div>
+    </div>
+    <p class="sf-fine">Research and teaching tool. Not medical advice; no patient data; predictions are hypotheses for the bench.</p>
+  </div>
+</footer>
+
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-labelledby="drawerTitle" aria-modal="false">
   <div class="drawer-head">
-    <div id="drawerTitle" class="drawer-title"></div>
-    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close detail card">×</button>
+    <div class="drawer-title" id="drawerTitle"></div>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close panel">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
-
-<div class="tour-bar" id="tourBar" hidden role="dialog" aria-label="Guided tour">
-  <div class="tour-top">
-    <span class="tour-kicker" id="tourKicker"></span>
-    <button class="link-btn" id="tourExit" type="button">Exit tour</button>
-  </div>
-  <div class="tour-title" id="tourTitle"></div>
-  <p class="tour-text" id="tourText"></p>
-  <div class="tour-actions">
-    <div class="tour-dots" id="tourDots"></div>
-    <div class="tour-btns">
-      <button class="btn btn-ghost" id="tourPrev" type="button">Back</button>
-      <button class="btn btn-primary" id="tourNext" type="button">Next</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast" hidden></div>
+<div class="backdrop" id="backdrop"></div>
+<div class="tip" id="tip" role="status" aria-live="off"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/plotly-2.35.2.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
 <script src="data/bundle.js"></script>
+<script src="data/sstr2_fold.js"></script>
+<script src="scenes3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
