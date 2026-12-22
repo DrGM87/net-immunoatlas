@@ -719,3 +719,21 @@ code { font-family: var(--f-mono); font-size: 0.92em; background: rgba(20, 22, 2
   .pathnav, .drawer, .backdrop, #toast { display: none !important; }
   .card, .chapter { break-inside: avoid; }
 }
+
+/* ---------------------------------------------------------------- audit fixes: mobile top bar and filters */
+@media (max-width: 760px) {
+  .topbar-inner { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 8px 12px; }
+  .path { width: 100%; overflow-x: auto; justify-content: flex-start; margin-left: 0; margin-right: 0; order: 3; -webkit-overflow-scrolling: touch; }
+  .step-link { flex: 0 0 auto; }
+  .top-actions { margin-left: auto; }
+  .seg { flex-wrap: wrap; }
+  .chart-head .tools { max-width: 100%; }
+  .pt-filters { gap: 8px 12px; }
+  .sf-grid { grid-template-columns: 1fr; gap: 22px; }
+  .sf-colophon { gap: 6px 14px; }
+  .insight-row.mini { grid-template-columns: 1fr; }
+  .insight-row { grid-template-columns: 1fr; }
+}
+
+/* sensitivity chart */
+.plot-sens { height: 320px; }

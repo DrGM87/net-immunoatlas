@@ -197,6 +197,9 @@
     var head = 'This peptide scores ' + fmt(j.epirank_score, 1) + ' out of 100.';
     var tail = [];
     if (j.affinity_nm_selected_allele !== undefined && j.affinity_nm_selected_allele !== null) tail.push('With ' + j.allele + ' it binds at an IC50 of ' + fmt(j.affinity_nm_selected_allele, 1) + ' nM');
+    var bestAl = j.precomputed_best_allele || j.best_allele || (rec && rec.best_allele) || null;
+    var bestAff = num(j.best_affinity_nm) !== null ? j.best_affinity_nm : (rec ? rec.best_affinity_nm : null);
+    if (bestAl && bestAl !== j.allele && num(bestAff) !== null) tail.push('the score is driven by the best allele ' + bestAl + ' at ' + fmt(bestAff, 1) + ' nM');
     else if (j.best_affinity_nm !== undefined && j.best_affinity_nm !== null) tail.push('Its best HLA is ' + (j.precomputed_best_allele || (rec && rec.best_allele) || 'n/a') + ' at ' + fmt(j.best_affinity_nm, 1) + ' nM');
     tail.push('the ESM-2 model gives it a ' + fmt(j.tcr_immunogenicity_prob, 2) + ' probability of looking T-cell-foreign');
     if (j.mouse_identity_pct !== undefined && j.mouse_identity_pct !== null) tail.push('the same window is ' + fmt(j.mouse_identity_pct, 0) + '% identical in mouse');
@@ -562,6 +565,14 @@
     if (el.on) el.on('plotly_click', function (ev) { var p = ev.points && ev.points[0]; if (p && p.customdata) openGeneDrawer(p.customdata[0]); });
   }
 
+  function gutStats(g) {
+    var t2 = (g.gtex || {}).tier2 || {};
+    var keys = ['Small_Intestine_Terminal_Ileum', 'Colon_Transverse', 'Stomach'];
+    var best = null;
+    keys.forEach(function (k) { var v = num(t2[k]); if (v !== null && (best === null || v > best.v)) best = { v: v, k: k }; });
+    return best;
+  }
+
   function renderSafetyInsights() {
     var cohort = state.cohort;
     var genes = D.sur.genes;
@@ -572,10 +583,26 @@
     });
     var top = genes.slice().sort(function (a, b) { return ((b.tws[cohort] || {}).score || 0) - ((a.tws[cohort] || {}).score || 0); })[0];
     var rho = (D.sur.meta.replication || {}).spearman_rho;
+    // GSE118014 nuance: which gene leads there, and where does the chosen top gene land
+    var rep = genes.map(function (g) {
+      return { sym: g.symbol, s: num((g.tws.GSE118014 || {}).score), p: num((g.tumor.GSE118014 || {}).pct_positive) };
+    }).filter(function (r) { return r.s !== null; }).sort(function (a, b) { return b.s - a.s; });
+    var repTop = rep[0] || { sym: 'n/a', s: 0, p: 0 };
+    var topIdx = -1;
+    rep.forEach(function (r, i) { if (r.sym === top.symbol) topIdx = i; });
+    var repTxt = 'Spearman replication of the 28-gene ranking in GSE118014 (n=33). In that cohort ' + repTop.sym + ' ranks first' + (topIdx >= 0 ? ' and ' + top.symbol + ' falls to ' + (topIdx + 1) + 'th (' + fmt(rep[topIdx].s, 1) + ', ' + pctTxt(rep[topIdx].p) + ' positive), so the top target is cohort-sensitive' : '');
+    // gut caveat: CAR targets whose normal gut (ileum / colon / stomach) reads above 5.0 log2
+    var gutGenes = genes.filter(function (g) { return g.role === 'CAR_Target'; }).map(function (g) { return { sym: g.symbol, gut: gutStats(g) }; })
+      .filter(function (x) { return x.gut && x.gut.v > 5.0; })
+      .sort(function (a, b) { return b.gut.v - a.gut.v; });
+    var gutTxt = gutGenes.length
+      ? ('normal gut above 5.0 log2 in ' + gutGenes.slice(0, 4).map(function (x) { return x.sym + ' ' + fmt(x.gut.v, 1); }).join(', ') + ': on-target GI risk the vital-organ window does not capture')
+      : 'no CAR target exceeds 5.0 log2 in normal gut';
     var items = [
       { dot: C.teal, big: c.CLEAN + '', txt: 'clean windows of ' + genes.length + ' genes in ' + COHORT_LABEL[cohort] + ' (' + c.MOD + ' moderate caution, ' + c.HIGH + ' high risk)' },
       { dot: C.blue, big: top.symbol, txt: 'best window: TWS ' + fmt(top.tws[cohort].score, 1) + ', ' + pctTxt(top.tumor[cohort].pct_positive) + ' of tumours positive, highest vital organ ' + fmt(top.gtex.max_tier1, 2) },
-      { dot: C.violet, big: fmt(rho, 2), txt: 'Spearman replication of the target ranking in an independent 33-tumour cohort (GSE118014)' }
+      { dot: C.violet, big: fmt(rho, 2), txt: repTxt },
+      { dot: C.amber, big: 'GI', txt: 'gut caveat: ' + gutTxt }
     ];
     var html = items.map(function (it) {
       return '<div class="insight"><i style="background:' + it.dot + '"></i><b>' + esc(it.big) + '</b><span>' + esc(it.txt) + '</span></div>';
@@ -583,7 +610,9 @@
     $('#safetyInsights').innerHTML = html;
     var ans = $('#answerSafety');
     if (ans) {
-      ans.innerHTML = 'In ' + esc(COHORT_LABEL[cohort]) + ', <b>' + esc(top.symbol) + '</b> has the clearest window (TWS ' + fmt(top.tws[cohort].score, 1) + '). Only <b>' + c.CLEAN + ' of ' + genes.length + '</b> genes stay under 2.5 in all nine vital organs, so the safe list is short.';
+      var g0 = gutGenes[0];
+      ans.innerHTML = 'In ' + esc(COHORT_LABEL[cohort]) + ', <b>' + esc(top.symbol) + '</b> has the widest vital-organ window (TWS ' + fmt(top.tws[cohort].score, 1) + '). Only <b>' + c.CLEAN + ' of ' + genes.length + '</b> genes stay under 2.5 in all nine vital organs, so the safe list is short. ' +
+        (g0 ? 'Gut caveat: ' + esc(g0.sym) + ' reads ' + fmt(g0.gut.v, 1) + ' log2 in normal ' + esc(String(TISSUE_SHORT[g0.gut.k] || g0.gut.k).toLowerCase()) + ' (GTEx tier-2), an on-target GI risk that the vital-organ check does not capture' + (topIdx >= 0 && rep.length ? '; and the top target is cohort-sensitive (rank ' + (topIdx + 1) + ' in GSE118014, where ' + esc(repTop.sym) + ' leads).' : '.') : '');
     }
   }
 
@@ -748,7 +777,7 @@
       annotations: [
         { x: 0.99, y: 0.99, xref: 'paper', yref: 'paper', xanchor: 'right', yanchor: 'top', text: 'one binder, two species', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.tealInk } },
         { x: 0.01, y: 0.99, xref: 'paper', yref: 'paper', xanchor: 'left', yanchor: 'top', text: 'mouse surrogate needed', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.amberInk } },
-        { x: 0.5, y: 0.02, xref: 'paper', yref: 'paper', text: 'xenograft only', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.violetInk } }
+        { x: 0.015, y: 0.12, xref: 'paper', yref: 'paper', xanchor: 'left', text: 'xenograft only', showarrow: false, font: { family: 'IBM Plex Mono, monospace', size: 9.5, color: C.violetInk } }
       ]
     });
     var el = $('#plotQuad');
@@ -940,7 +969,7 @@
       ri.innerHTML =
         '<div class="insight"><i style="background:' + C.blue + '"></i><b>' + fmt(topR.max_epirank, 1) + '</b><span>peak EpiRank at ' + esc(topR.aa + topR.pos) + ' (' + esc(topR.topology.toLowerCase()) + ')</span></div>' +
         '<div class="insight"><i style="background:' + C.violet + '"></i><b>' + fmtInt(nExt) + '</b><span>strictly extracellular peptide windows scored across 7 antigens</span></div>' +
-        '<div class="insight"><i style="background:' + C.teal + '"></i><b>' + nCons + ' / ' + nExtRes + '</b><span>extracellular residues identical in mouse; the loops ECL1 and ECL2 are complete</span></div>';
+        '<div class="insight"><i style="background:' + C.teal + '"></i><b>' + nCons + '/' + nExtRes + '</b><span>ext. residues identical in mouse; ECL1 and ECL2 complete</span></div>';
     }
     if (el.removeAllListeners) el.removeAllListeners('plotly_click');
     if (el.on) el.on('plotly_click', function (ev) { var p = ev.points && ev.points[0]; if (!p) return; var pos = p.customdata; if (Array.isArray(pos)) pos = pos[0]; if (pos) openResidueDrawer(Number(pos)); });
@@ -1513,6 +1542,7 @@
     }));
     renderControls();
     renderCompCorr();
+    renderSensitivity();
     var ans = $('#answerModel');
     if (ans) {
       var fa = folds.length ? Math.min.apply(null, folds) : null;
@@ -2043,9 +2073,11 @@
       var mo = (g.gtex || {}).max_tier1_tissue || '';
       var bg = bridgeBySymbol(g.symbol);
       var dmeta = (num(met) !== null && num(prim) !== null) ? (met - prim) : null;
+      var gut = gutStats(g);
       return {
         sym: g.symbol, role: ROLE_LABEL[g.role] || g.role, tws: num(tw.score), risk: tw.risk_flag || g.risk_flag || 'UNKNOWN',
         vital: num((g.gtex || {}).max_tier1), organ: TISSUE_SHORT[mo] || mo || 'n/a',
+        gut: gut ? gut.v : null, gutOrg: gut ? (TISSUE_SHORT[gut.k] || gut.k) : 'n/a',
         median: num(tt.median), pct: num(tt.pct_positive), ecto: g.has_ectodomain ? (g.ectodomain_len || 0) : 0,
         verdict: bg ? (VERDICT_SHORT[bg.verdict] || bg.verdict) : 'n/a', meta: dmeta
       };
@@ -2061,7 +2093,7 @@
       if (va === vb) return a.sym < b.sym ? -1 : 1;
       return (va < vb ? -1 : 1) * dir;
     });
-    var cols = [['sym', 'Gene'], ['role', 'Role'], ['tws', 'TWS'], ['risk', 'Risk'], ['vital', 'Vital max'], ['organ', 'Organ'], ['median', 'Tumour'], ['pct', '% pos'], ['ecto', 'Ectodomain'], ['verdict', 'Bridge'], ['meta', 'Met delta']];
+    var cols = [['sym', 'Gene'], ['role', 'Role'], ['tws', 'TWS'], ['risk', 'Risk'], ['vital', 'Vital max'], ['organ', 'Organ'], ['gut', 'Gut max'], ['median', 'Tumour'], ['pct', '% pos'], ['ecto', 'Ectodomain'], ['verdict', 'Bridge'], ['meta', 'Met delta']];
     var head = '<thead><tr>' + cols.map(function (c) {
       var active = c[0] === key;
       return '<th data-k="' + c[0] + '" tabindex="0"' + (active ? ' class="is-sorted" aria-sort="' + (dir === 1 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(c[1]) + (active ? (dir === 1 ? ' &uarr;' : ' &darr;') : '') + '</th>';
@@ -2072,6 +2104,7 @@
         '<td class="t-num"><b>' + fmt(r.tws, 1) + '</b></td>' +
         '<td><span class="badge ' + (TIER_BADGE[r.risk] || 'badge-tmintra') + '">' + esc(TIER_SHORT[r.risk] || r.risk) + '</span></td>' +
         '<td class="t-num">' + fmt(r.vital, 2) + '</td><td>' + esc(r.organ) + '</td>' +
+        '<td class="t-num">' + (r.gut === null ? 'n/a' : fmt(r.gut, 2) + ' ' + esc(r.gutOrg) + (r.gut > 5 ? ' <span class="badge badge-risk" title="gut caveat: normal gut above 5.0 log2">GI risk</span>' : '')) + '</td>' +
         '<td class="t-num">' + fmt(r.median, 2) + '</td><td class="t-num">' + pctTxt(r.pct, 0) + '</td>' +
         '<td class="t-num">' + (r.ecto ? r.ecto + ' aa' : 'none') + '</td><td>' + esc(r.verdict) + '</td>' +
         '<td class="t-num">' + (r.meta === null ? 'n/a' : (r.meta >= 0 ? '+' : '') + fmt(r.meta, 2)) + '</td></tr>';
@@ -2146,6 +2179,36 @@
     var ls = $('#pepLenSel');
     if (ls) ls.addEventListener('change', function () { state.pepLen = ls.value; renderPepTable(); });
     renderPepTable();
+  }
+
+  // ================================================================== validation: fold-grouping sensitivity
+  function renderSensitivity() {
+    var el = $('#plotSensitivity'); if (!el) return;
+    var S = (D.sens && D.sens.schemes) || null;
+    if (!S) { var card = $('#cardSensitivity'); if (card) card.style.display = 'none'; return; }
+    var a = S.central_5mer || {}, b = S.central_7mer || {};
+    var keys = [['auroc_lgbm', 'LightGBM head', C.blue], ['auroc_mlp', 'MLP head', C.sky], ['auroc_blend', 'Blend', C.teal]];
+    var traces = keys.map(function (k) {
+      return {
+        type: 'bar', name: k[1], x: ['Central 5-mer (shipped)', '7-mer key'],
+        y: [a[k[0]], b[k[0]]], marker: { color: k[2] },
+        text: [fmt(a[k[0]], 4), fmt(b[k[0]], 4)], textposition: 'outside', cliponaxis: false,
+        textfont: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink },
+        hovertemplate: '%{x} &middot; ' + k[1] + ' AUROC %{y:.4f}<extra></extra>'
+      };
+    });
+    var delta = (D.sens && typeof D.sens.delta_blend === 'number') ? D.sens.delta_blend : null;
+    plot(el, traces, baseLayout({
+      margin: { l: 50, r: 16, t: 36, b: 40 }, barmode: 'group', bargap: 0.32, bargroupgap: 0.1, showlegend: true,
+      legend: { orientation: 'h', x: 0, xanchor: 'left', y: 1.2, font: { family: 'DM Sans, sans-serif', size: 10.5, color: C.ink2 } },
+      xaxis: axis({ type: 'category', showgrid: false, fixedrange: true }),
+      yaxis: axis({ title: { text: 'out-of-fold AUROC', font: { size: 11, color: C.muted } }, range: [0.6, 0.76], fixedrange: true }),
+      annotations: [{ x: 0.99, y: 1.2, xref: 'paper', yref: 'paper', xanchor: 'right', showarrow: false, text: delta === null ? '' : 'blend delta ' + (delta >= 0 ? '+' : '') + fmt(delta, 4), font: { family: 'IBM Plex Mono, monospace', size: 10, color: C.ink2 } }]
+    }));
+    var sub = $('#sensSub');
+    if (sub && a.auroc_blend !== undefined && b.auroc_blend !== undefined) {
+      sub.textContent = '5-mer blend AUROC ' + fmt(a.auroc_blend, 4) + ' vs 7-mer ' + fmt(b.auroc_blend, 4) + ' (delta ' + (delta >= 0 ? '+' : '') + fmt(delta, 4) + ') · n_train ' + fmtInt((D.sens.meta || {}).n_train);
+    }
   }
 
   // ------------------------------------------------------------------ chrome
@@ -2234,7 +2297,8 @@
     D = {
       sur: raw.surfaceome_safety, bri: raw.riptag2_bridge, epi: raw.sstr2_epirank, rob: raw.analysis_robustness || null,
       nk: raw.nk_synapse || null, tbl: raw.enrich_tables || null, stx: raw.structure_extra || null,
-      hpa: raw.hpa_protein || null, pcov: raw.population_coverage || null, uniq: raw.proteome_uniqueness || null
+      hpa: raw.hpa_protein || null, pcov: raw.population_coverage || null, uniq: raw.proteome_uniqueness || null,
+      sens: raw.analysis_sensitivity || null
     };
     R = {};
     (D.epi.topology.residues || []).forEach(function (r) { R[r.pos] = r; });

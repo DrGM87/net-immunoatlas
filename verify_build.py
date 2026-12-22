@@ -162,8 +162,21 @@ def gate_json_integrity(g: Gates):
     g.check("proteome: majority of peptides have no other carrier", n_zero >= 1500, f"zero={n_zero}")
     g.check("proteome: zero NaN/Infinity", not has_bad_number(un))
 
+    sens = json.loads((DATA / "analysis_sensitivity.json").read_text(encoding="utf-8"))
+    sch = sens.get("schemes", {})
+    a5 = sch.get("central_5mer", {})
+    a7 = sch.get("central_7mer", {})
+    g.check("sensitivity: both grouping schemes carry an AUROC in 0.6 to 0.8",
+            all(0.6 <= float((sch.get(k) or {}).get("auroc_blend", 0)) <= 0.8 for k in ("central_5mer", "central_7mer")),
+            f"5mer={a5.get('auroc_blend')} 7mer={a7.get('auroc_blend')}")
+    g.check("sensitivity: 7-mer AUROC within 0.02 of the 5-mer run",
+            abs(float(a7.get("auroc_blend", 0)) - float(a5.get("auroc_blend", 0))) <= 0.02, f"delta={sens.get('delta_blend')}")
+    g.check("sensitivity: 5-mer baseline reproduces the shipped AUROC within 0.005",
+            abs(float(a5.get("auroc_blend", 0)) - 0.7035) <= 0.005, f"5mer={a5.get('auroc_blend')}")
+    g.check("sensitivity: zero NaN/Infinity", not has_bad_number(sens))
+
     bundle = (DATA / "bundle.js").read_text(encoding="utf-8")
-    for key in ("nk_synapse", "enrich_tables", "structure_extra", "hpa_protein", "population_coverage", "proteome_uniqueness"):
+    for key in ("nk_synapse", "enrich_tables", "structure_extra", "hpa_protein", "population_coverage", "proteome_uniqueness", "analysis_sensitivity"):
         g.check(f"bundle: carries {key}", f'"{key}"' in bundle)
 
 
@@ -171,7 +184,7 @@ def gate_blind_cv(g: Gates):
     # tokens are assembled at runtime so this gate file never contains them itself
     banned_name = "ma" + "hmoud"
     banned_domain = "drmah" + "moudaza"
-    name_hits, domain_hits, dash_hits, author_hits = [], [], [], []
+    name_hits, domain_hits, dash_hits, author_hits, url_hits = [], [], [], [], []
     for p in _walk_files():
         if p.suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -191,10 +204,13 @@ def gate_blind_cv(g: Gates):
             dash_hits.append(rel)
         if AUTHOR in txt:
             author_hits.append(rel)
+        if re.search(r"https://[A-Za-z0-9][A-Za-z0-9.\-]*modal\.run", txt):
+            url_hits.append(rel)
     g.check("blind-CV: zero first-name matches", not name_hits, f"hits={name_hits}")
     g.check("blind-CV: zero personal-domain matches", not domain_hits, f"hits={domain_hits}")
     g.check("blind-CV: zero em/en dashes in prose and code", not dash_hits, f"hits={dash_hits}")
     g.check("blind-CV: author line present", len(author_hits) >= 2, f"files={author_hits[:6]}")
+    g.check("blind-CV: zero concrete modal.run deployment URLs in tracked text", not url_hits, f"hits={url_hits}")
 
 
 def gate_js_syntax(g: Gates):
@@ -206,7 +222,7 @@ def gate_js_syntax(g: Gates):
     except FileNotFoundError:
         g.check("js: node available", False, "node not found on PATH")
     try:
-        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py"), str(ROOT / "modal_enrich.py"), str(ROOT / "compute_local_enrich.py")], capture_output=True, text=True, timeout=60)
+        r2 = subprocess.run([sys.executable, "-m", "py_compile", str(ROOT / "modal_pipeline.py"), str(ROOT / "modal_serve.py"), str(ROOT / "modal_enrich.py"), str(ROOT / "compute_local_enrich.py"), str(ROOT / "modal_sensitivity.py")], capture_output=True, text=True, timeout=60)
         g.check("py: modal_pipeline.py + modal_serve.py + modal_enrich.py compile", r2.returncode == 0, (r2.stderr or "").strip()[:300])
     except Exception as e:  # noqa: BLE001
         g.check("py: compile", False, str(e))
@@ -241,6 +257,11 @@ def gate_html_assets(g: Gates):
     g.check("html: research lens links (L1, L2, L3)", all(s in html for s in ("L1", "L2", "L3")) and "research lens" in html)
     g.check("html: NK ligand species alert callout", "Species alert" in html and "Raet1e" in html)
     g.check("html: blind-safe author pill", ("A. Z. Abdelaal, MBBCh, PGD" in html) and ("github.com/DrGM87" in html))
+    g.check("html: social share meta tags (og + twitter)", all(s in html for s in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"')))
+    g.check("html: fold-grouping sensitivity card present", 'id="cardSensitivity"' in html and 'id="plotSensitivity"' in html)
+    lic = ROOT / "LICENSE"
+    lic_txt = lic.read_text(encoding="utf-8") if lic.exists() else ""
+    g.check("repo: MIT LICENSE with author line", "MIT License" in lic_txt and "A. Z. Abdelaal" in lic_txt, f"exists={lic.exists()}")
 
 
 def gate_live(g: Gates, base: str):

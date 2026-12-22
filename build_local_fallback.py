@@ -18,7 +18,7 @@ DATA = ROOT / "web" / "data"
 FILES = [
     "surfaceome_safety.json", "riptag2_bridge.json", "sstr2_epirank.json", "analysis_robustness.json",
     "nk_synapse.json", "enrich_tables.json", "structure_extra.json", "hpa_protein.json",
-    "population_coverage.json", "proteome_uniqueness.json",
+    "population_coverage.json", "proteome_uniqueness.json", "analysis_sensitivity.json",
 ]
 
 

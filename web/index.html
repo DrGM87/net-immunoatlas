@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NET-ImmunoAtlas: a computational atlas of NET surface targets and T-cell antigens</title>
 <meta name="description" content="Conceptual in-silico atlas of neuroendocrine tumour surface targets, cross-species translation and SSTR2 peptide immunogenicity. Public data, AI-driven predictions, not a wet-lab trial.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://drgm87.github.io/net-immunoatlas/">
+<meta property="og:title" content="NET-ImmunoAtlas: a computational atlas of NET surface targets and T-cell antigens">
+<meta property="og:description" content="Conceptual in-silico atlas of neuroendocrine tumour surface targets, cross-species translation and SSTR2 peptide immunogenicity. Public data, AI-driven predictions, not a wet-lab trial.">
+<meta property="og:image" content="https://drgm87.github.io/net-immunoatlas/web/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NET-ImmunoAtlas: a computational atlas of NET surface targets and T-cell antigens">
+<meta name="twitter:description" content="Conceptual in-silico atlas of NET surface targets, RIP1-Tag2 translation and SSTR2 peptide immunogenicity.">
+<meta name="twitter:image" content="https://drgm87.github.io/net-immunoatlas/web/preview.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161A'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%232E5BFF'/%3E%3Ccircle cx='21' cy='11' r='2.5' fill='%230F9D8C'/%3E%3Ccircle cx='21' cy='21' r='2.5' fill='%23E19000'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -444,14 +453,14 @@
     </footer>
   </section>
 
-  <!-- ===================================================== STEP 03 VACCINE -->
+  <!-- ===================================================== STEP 04 VACCINE -->
   <section class="chapter wrap" id="ch-vaccine" data-step="4">
     <header class="ch-head reveal">
       <div class="ch-index" aria-hidden="true">04</div>
       <div class="ch-titles">
         <p class="kicker">Immunogenicity &middot; NET-EpiRank</p>
         <h2>Which peptide should a vaccine show to T cells?</h2>
-        <p class="ch-lede">A vaccine works only if a short peptide is presented on <button class="term" data-term="hla">HLA</button> molecules and looks foreign to <button class="term" data-term="tcr">T-cell receptors</button>. The atlas scores every 8 to 11 residue window of seven NET antigens.</p>
+        <p class="ch-lede">A vaccine works only if a short peptide is presented on <button class="term" data-term="hla">HLA</button> molecules and looks foreign to <button class="term" data-term="tcr">T-cell receptors</button>. The atlas scores every 8 to 11 residue window of seven NET antigens. Step 01 scores CAR-NK on-target killing of normal cells; a peptide vaccine acts through HLA presentation and T-cell priming, so SSTR2 stays a vaccine candidate despite its high cerebellar RNA (max tier-1 5.11 log2) and calls for an autoimmune safety review.</p>
       </div>
     </header>
 
@@ -613,7 +622,7 @@
     </footer>
   </section>
 
-  <!-- ===================================================== STEP 04 MODEL -->
+  <!-- ===================================================== STEP 05 MODEL -->
   <section class="chapter wrap" id="ch-model" data-step="5">
     <header class="ch-head reveal">
       <div class="ch-index" aria-hidden="true">05</div>
@@ -704,6 +713,17 @@
       </figure>
     </div>
 
+    <figure class="card chart-card reveal" id="cardSensitivity">
+      <figcaption class="chart-head">
+        <div><h3>Does the fold grouping change the result?</h3><p class="chart-sub" id="sensSub">Five-fold GroupKFold sensitivity: central 5-mer vs 7-mer grouping key</p></div>
+        <div class="tools"><button type="button" class="info-btn" data-info="infoSensitivity" aria-label="How to read this chart" aria-expanded="false">?</button></div>
+      </figcaption>
+      <div class="howto" id="infoSensitivity" hidden>
+        <b>What it is:</b> the same ESM-2 head, embeddings, PCA(256) and 5 folds, retrained after changing only the GroupKFold grouping key from the central 5-mer (seq[2:7], the shipped model) to a longer 7-mer (seq[1:7]). Both runs are computed on Modal by <code>modal_sensitivity.py</code> and stored in <code>analysis_sensitivity.json</code>. <b>How to read it:</b> each group of bars is one grouping key, with the LightGBM head, the MLP head and their equal-weight blend. If the two blend bars agree within about 0.02, the AUROC does not depend on the exact near-duplicate key. The 5-mer run reproduces the shipped out-of-fold AUROC.
+      </div>
+      <div class="plot plot-sens" id="plotSensitivity"></div>
+    </figure>
+
     <footer class="ch-foot reveal">
       <p class="ch-answer" id="answerModel"></p>
       <a class="btn primary next" href="#ch-methods">Next: 06 Methods
@@ -712,7 +732,7 @@
     </footer>
   </section>
 
-  <!-- ===================================================== 05 METHODS -->
+  <!-- ===================================================== STEP 06 METHODS -->
   <section class="chapter wrap" id="ch-methods" data-step="6">
     <header class="ch-head reveal">
       <div class="ch-index" aria-hidden="true">06</div>
@@ -828,7 +848,7 @@
     </footer>
   </section>
 
-  <!-- ===================================================== 06 CONCLUSION -->
+  <!-- ===================================================== STEP 07 CONCLUSION -->
   <section class="chapter wrap" id="ch-conclusion" data-step="7">
     <header class="ch-head reveal">
       <div class="ch-index" aria-hidden="true">07</div>
@@ -842,8 +862,8 @@
     <div class="concl-grid reveal">
       <article class="card concl-card">
         <span class="concl-n">01 &middot; Safety</span>
-        <h3>CDH17 is the cleanest window in PanNET</h3>
-        <p>Only <b>5 of 28</b> candidate genes stay under 2.5 log2 in all nine vital organs. CDH17 leads the PanNET window (score 67.5 of 100, 65% of tumours positive, highest vital-organ read 0.39), and the ranking replicates in an independent 33-tumour cohort (Spearman 0.73).</p>
+        <h3>CDH17 has the widest vital-organ window in PanNET (with a gut caveat)</h3>
+        <p>Only <b>5 of 28</b> candidate genes stay under 2.5 log2 in all nine vital organs. CDH17 leads the PanNET window (score 67.5 of 100, 65% of tumours positive, highest vital-organ read 0.39), but it reads high in normal gut (colon 7.2, ileum 6.9 log2 TPM, GTEx tier-2), so a CDH17 CAR-NK carries on-target GI risk. The 28-gene ranking replicates (Spearman 0.73); in GSE118014 itself CHGA ranks first and CDH17 drops to 8th, so the top target is cohort-sensitive.</p>
         <a class="qlink-inline" href="#ch-safety">Open the safety charts &rarr;</a>
       </article>
       <article class="card concl-card">
@@ -895,7 +915,7 @@
         </div>
         <ul class="limits" style="margin-top:14px">
           <li><b>Re-run it:</b> <code>modal run modal_pipeline.py</code>, <code>modal run modal_analysis.py</code>, <code>modal run modal_enrich.py</code>.</li>
-          <li><b>Check it:</b> <code>python verify_build.py --url &lt;app&gt;</code> (62 static gates, 66 with the live app).</li>
+          <li><b>Check it:</b> <code>python verify_build.py --url &lt;app&gt;</code> (133 static gates, 137 with the live app).</li>
           <li><b>Question it:</b> every number above links back to a chart and an info note; if something looks too clean, check the cohort size first.</li>
         </ul>
       </div>
@@ -961,7 +981,7 @@
         <ul>
           <li><a href="https://github.com/DrGM87/net-immunoatlas" rel="noopener">GitHub repository</a></li>
           <li><a href="https://drgm87.github.io/net-immunoatlas/" rel="noopener">Static mirror</a></li>
-          <li><a href="/api/docs">Scoring API (OpenAPI)</a></li>
+          <li><a href="https://github.com/DrGM87/net-immunoatlas/blob/main/modal_serve.py" rel="noopener">Scoring API source (Modal)</a></li>
           <li><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98894" rel="noopener">GSE98894 on GEO</a></li>
           <li><a href="https://gtexportal.org/" rel="noopener">GTEx portal</a></li>
           <li><a href="https://www.iedb.org/" rel="noopener">IEDB</a></li>

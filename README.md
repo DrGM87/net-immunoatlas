@@ -5,7 +5,7 @@
 Author: **A. Z. Abdelaal, MBBCh, PGD** | github.com/DrGM87
 
 [![Live static mirror](https://img.shields.io/badge/live-github%20pages-0F9D8C?style=flat-square)](https://drgm87.github.io/net-immunoatlas/)
-[![Gates](https://img.shields.io/badge/gates-124%20static%20%2F%20128%20live-2E5BFF?style=flat-square)](#verification-gate)
+[![Gates](https://img.shields.io/badge/gates-133%20static%20%2F%20137%20live-2E5BFF?style=flat-square)](#verification-gate)
 [![Out-of-fold AUROC](https://img.shields.io/badge/out--of--fold%20AUROC-0.7035-6D4AFF?style=flat-square)](#validation)
 [![Scope](https://img.shields.io/badge/scope-CAR--NK%20%2B%20peptide%20vaccine-14161A?style=flat-square)](#what-the-atlas-answers)
 [![Status](https://img.shields.io/badge/status-conceptual%20in--silico%20study-E19000?style=flat-square)](#limitations)
@@ -19,7 +19,7 @@ A login-free, zero-database **visual atlas** built on public human and murine ne
 
 - Live app (GitHub Pages static mirror): https://drgm87.github.io/net-immunoatlas/
 - Serverless API + app: the Modal endpoint printed by `modal deploy modal_serve.py` (append `/api/docs` for the OpenAPI console)
-- Screenshots: 16 captures in `web/preview*.png`, embedded below
+- Screenshots: 17 captures in `web/preview*.png`, embedded below
 
 ## Contents
 
@@ -53,9 +53,10 @@ A login-free, zero-database **visual atlas** built on public human and murine ne
 | Peptides scored | 16,134 windows (1,802 unique sequences) from 7 antigens, lengths 8 to 11, 12 HLA class-I alleles |
 | T-cell model training set | 30,934 unique peptides from 74,323 NIH IEDB assays (11,883 positive), GroupKFold by central 5-mer |
 | Out-of-fold AUROC / PR-AUC | **0.7035 / 0.6124** (bootstrap 95% CI 0.6976 to 0.7091; shuffled-label control 0.5068) |
+| Fold-grouping sensitivity | 7-mer group key gives out-of-fold AUROC **0.7093** vs 0.7035 for the shipped central 5-mer (delta +0.0058) |
 | SSTR2 cross-species | whole ectodomain 84.0% identical human vs mouse; ECL1 and ECL2 100.0% |
 | Structure | AlphaFold AF-P30874-F1 (369 C-alpha atoms) + 7XNA superposition (293 residues, C-alpha RMSD 3.42 A) |
-| The page | 8 chapters, 33 Plotly charts, 2 three.js scenes, 5 Sankeys, 2 sortable or filterable tables, 50-term glossary, live scorer |
+| The page | 8 chapters, 34 Plotly charts, 2 three.js scenes, 5 Sankeys, 2 sortable or filterable tables, 50-term glossary, live scorer |
 
 ## Preview
 
@@ -91,8 +92,12 @@ All screenshots were captured at 1280 x 860 from the running site and stored in 
 <td align="center"><img src="web/preview_conclusion.png" width="430" alt="Conclusion chapter: three working answers, falsification tests, status card"><br><sub><b>07 Conclusion.</b> Three working answers, what would falsify each, the status card, a five-question self-check and CSV exports.</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="web/preview_sensitivity.png" width="430" alt="Fold-grouping sensitivity chart: LightGBM, MLP and blend AUROC under central 5-mer and 7-mer grouping keys"><br><sub><b>Fold-grouping sensitivity.</b> Same head, same data, only the GroupKFold key changed from the central 5-mer to a 7-mer: blend AUROC 0.7035 vs 0.7093.</sub></td>
+<td valign="top"><b>Audit-response additions</b><br><br>- Gut caveat in the insight cards, scorecard (Gut max column, GI risk badge) and conclusion<br>- Replication nuance: CHGA first and CDH17 8th in GSE118014<br>- Vaccine lede explains why SSTR2 stays a vaccine candidate despite the high-risk CAR flag<br>- Scorer plain text names the best allele when it differs from the selected one<br>- Species alert callout, social share card, mobile overflow fix, MIT LICENSE<br><br><sub>Details in Methods, Validation and Limitations.</sub></td>
+</tr>
+<tr>
 <td align="center"><img src="web/preview_intro.png" width="430" alt="Introduction chapter: plain-language framing, three research lens links and credited islet immunostaining"><br><sub><b>Introduction.</b> Plain-language framing, three research-lens entry links and credited local histology images.</sub></td>
-<td valign="top"><b>What to look for</b><br><br>- One linear path: 00 Intro, 01 Safety, 02 NK synapse, 03 Mouse, 04 Vaccine, 05 Validation, 06 Methods, 07 Conclusion<br>- 33 Plotly charts including 5 Sankey diagrams<br>- 2 three.js scenes: SSTR2 fold viewer with 4 colour modes, and a 3D gene window<br>- Every chart has a "?" note; every gene, peptide and residue opens an evidence drawer<br>- Sortable 28-gene scorecard and filterable peptide table<br>- Five-question self-check, CSV exports and print<br><br><sub>Captured at 1280 x 860; responsive down to 390 px.</sub></td>
+<td valign="top"><b>What to look for</b><br><br>- One linear path: 00 Intro, 01 Safety, 02 NK synapse, 03 Mouse, 04 Vaccine, 05 Validation, 06 Methods, 07 Conclusion<br>- 34 Plotly charts including 5 Sankey diagrams<br>- 2 three.js scenes: SSTR2 fold viewer with 4 colour modes, and a 3D gene window<br>- Every chart has a "?" note; every gene, peptide and residue opens an evidence drawer<br>- Sortable 28-gene scorecard and filterable peptide table<br>- Five-question self-check, CSV exports and print<br><br><sub>Captured at 1280 x 860; responsive down to 390 px.</sub></td>
 </tr>
 </table>
 
@@ -105,7 +110,7 @@ All screenshots were captured at 1280 x 860 from the running site and stored in 
 | **02 NK synapse** | Would a CAR-NK cell arrive switched on? | NK-synapse panel by subtype, per-tumour NK balance (activation vs brake), 16 x 16 CAR-target co-expression matrix with rho / co-positive toggle, CAR targets tracking the balance |
 | **03 Mouse** | Will one binder work in human and mouse? | Five-stage RIP1-Tag2 trajectories, cross-species identity vs expression quadrant, SSTR2 domain identity bars, verdict-rule Sankey, NK-ligand species alert, tumour vs normal islet log2 fold change |
 | **04 Vaccine** | Which peptide should a vaccine show? | SSTR2 3D with four colour modes, 369-residue hotspot track, 16 x 12 peptide-HLA heatmap, top peptide bars, filterable peptide table, population coverage, proteome uniqueness, live scorer |
-| **05 Validation** | How good is the model, honestly? | ROC, PR, calibration, fold AUROC, ablations, weight donut, bootstrap CI, shuffled-label control, component correlation, weight-sensitivity and leave-one-out charts |
+| **05 Validation** | How good is the model, honestly? | ROC, PR, calibration, fold AUROC, ablations, weight donut, bootstrap CI, shuffled-label control, component correlation, fold-grouping sensitivity (5-mer vs 7-mer keys), weight-sensitivity and leave-one-out charts |
 | **06 Methods** | What did we do, and how could it fail? | Pipeline at a glance, compute ledger, IEDB filter Sankey, safety-tier and peptide-library Sankeys, robustness charts, list of ways the work could be wrong |
 | **07 Conclusion** | What do the data support? | Three working answers, falsification tests, status card, five-question self-check, CSV and print exports |
 
@@ -178,6 +183,8 @@ risk_flag       = HIGH_OFF_TUMOR_RISK if max(Tier1) > 4.5, MODERATE_CAUTION if 2
 - **Weight playground**: sliders for the three weights, rescaled to 100%; recomputes TWS for the chosen cohort, draws the top 14 and prints the rank correlation with the shipped order (1.00 at 60 / 30 / 10).
 - **Primary to metastasis switch**: PanNET primary (n = 83) vs metastasis (n = 30) median log2 per gene; red dot means higher in metastases, teal means lost.
 - **HPA protein cross-check**: protein tissue specificity and expression cluster listed beside the RNA call for each gene; two genes (MICA, TGFB1) are not annotated at protein level and are shown as "Not annotated".
+- **Gut caveat**: the vital-organ window uses the nine tier-1 organs only. Normal gut from GTEx tier-2 is reported separately: the scorecard carries a "Gut max" column (highest of ileum, colon, stomach) with a GI risk badge above 5.0 log2, and the insight cards and conclusion state that CDH17 (colon 7.17, ileum 6.89 log2) and CEACAM5 (colon 7.91, ileum 5.13) carry on-target GI risk despite clean vital-organ windows.
+- **Replication nuance**: the 28-gene rank correlation with GSE118014 is 0.7275, but in GSE118014 itself CHGA ranks first (58.3) and CDH17 falls to 8th (38.1, 48.5% positive), so the identity of the top target is cohort-sensitive.
 
 ### NK synapse signature
 
@@ -252,13 +259,13 @@ The lower coverage in Black populations is a property of the 12-allele panel (we
 
 ## Results at a glance
 
-- **Safety**: CDH17 leads the PanNET Therapeutic Window Score (67.5; 65% of tumours positive, highest vital organ 0.39 log2). Only 5 of 28 genes stay in the clean tier (CDH17, GPC2, CEACAM5, GFRA4, FOLH1), 6 are moderate caution and 17 are high off-tumour risk.
+- **Safety**: CDH17 leads the PanNET Therapeutic Window Score (67.5; 65% of tumours positive, highest vital organ 0.39 log2). Only 5 of 28 genes stay in the clean tier (CDH17, GPC2, CEACAM5, GFRA4, FOLH1), 6 are moderate caution and 17 are high off-tumour risk. Gut caveat: CDH17 and CEACAM5 read high in normal intestine (colon 7.2 and 7.9 log2, GTEx tier-2), an on-target GI risk the vital-organ window does not capture; the ranking replicates at rho 0.73, but in GSE118014 CHGA leads and CDH17 is 8th.
 - **Metastasis shift**: FOLH1 gains most in metastases (+1.33 log2), SSTR2 loses most (-0.78 log2) in the PanNET primary vs metastasis comparison.
 - **Bridge**: 7 of 16 CAR-NK targets can use one cross-reactive binder; SSTR2 is the instructive exception (whole ectodomain 84.0%, ECL1 and ECL2 100.0%).
 - **NK synapse**: median NK balance -1.13 log2; PVR and NECTIN2 positive in essentially all tumours, CD47 and TGFB1 high; the MICA, MICB and HLA-E rows read zero in this cohort.
 - **Vaccine**: best peptide overall KANPPAVTF (CDH17 52-60, EpiRank 82.3, HLA-C*07:02 at 36.4 nM); best SSTR2 peptide GRSSCTINW (ECL2 189-197, EpiRank 73.1, HLA-B*27:05 at 116.9 nM, 100% mouse identical).
 - **Population coverage**: top 20 peptides cover 86.1% of the World panel (Europe 92.8%, Black 57.5%).
-- **Model**: out-of-fold AUROC 0.7035, PR-AUC 0.6124, calibration ECE 0.0744, shuffled-label control 0.5068.
+- **Model**: out-of-fold AUROC 0.7035, PR-AUC 0.6124, calibration ECE 0.0744, shuffled-label control 0.5068. Retraining under a 7-mer grouping key gives 0.7093 (delta +0.0058), so the result does not hinge on the central 5-mer key.
 
 ## Validation
 
@@ -274,8 +281,9 @@ The lower coverage in Black populations is a property of the 12-allele panel (we
 | Bootstrap 95% CI on blend AUROC (2,000 resamples) | **0.6976 to 0.7091** |
 | Shuffled-label control, same LightGBM head | **0.5068** (chance) |
 | Expected calibration error (10 bins) | 0.0744 |
+| Fold-grouping sensitivity: blend AUROC under 7-mer groups (seq[1:7]) | 0.7093 (vs 0.7035 central 5-mer; delta +0.0058) |
 
-Robustness artifacts: 20,000 Dirichlet weight draws around 45 / 35 / 20 (weight-sensitivity and leave-one-out charts in chapter 06), component correlation matrix, and the top-20 membership stability list.
+Robustness artifacts: 20,000 Dirichlet weight draws around 45 / 35 / 20 (weight-sensitivity and leave-one-out charts in chapter 06), component correlation matrix, and the top-20 membership stability list. `modal_sensitivity.py` repeats the training with the same data, embeddings and heads but groups folds by a 7-mer key (`seq[1:7]`): the 5-mer run reproduces the shipped 0.7035 exactly, and the 7-mer run gives 0.7093 (LightGBM 0.6931, MLP 0.6924), so the shifted-duplicate critique lands within 0.01 AUROC.
 
 ## Compute ledger
 
@@ -284,8 +292,9 @@ Four real compute runs and one local script back the page. None of them is a bio
 1. **`modal_pipeline.py --steps A,B,C`** (CPU + L4 GPU): parsed the expression cohorts and the RIP1-Tag2 bridge; trained the ESM-2 head on 30,934 IEDB peptides (out-of-fold AUROC 0.7035), bootstrapped the AUROC (2,000 resamples, 95% CI 0.6976 to 0.7091), retrained the same LightGBM head on shuffled labels (control 0.5068) and rescored 16,134 candidate peptides with MHCflurry 2.1.2.
 2. **`modal_analysis.py`** (CPU, about 1 s): 20,000 Dirichlet weight draws recompute NET-EpiRank for the payload peptides; reports top-20 membership frequency, rank intervals, leave-one-component-out correlations, expected calibration error and the component correlation matrix.
 3. **`modal_enrich.py`** (CPU, 7.3 s): recomputes the NK synapse artifact from the raw GSE98894 counts (212 tumours, per-sample scores, 16 x 16 co-expression and co-positivity, per-cohort panel), the library tables (length by gene, per-allele binder counts, IEDB overlap) and the structure extras (RSA, 7XNA Kabsch fit).
-4. **`compute_local_enrich.py`** (local CPU, under a minute after downloads): population coverage from the IEDB Population Coverage package and the central-core scan against the reviewed human proteome.
-5. **`modal_serve.py`**: FastAPI app serving the static site plus `POST /api/score-peptide` (exact lookup for library peptides, anchor + chemistry fallback otherwise), 60 s scale-down, up to 3 containers.
+4. **`modal_sensitivity.py`** (L4 GPU, 5.0 min): rebuilt the 30,934-peptide training set, re-embedded it with ESM-2, and retrained the same heads under two GroupKFold keys: central 5-mer reproduces 0.7035 exactly (LightGBM 0.6920, MLP 0.6855) and 7-mer gives 0.7093 (delta +0.0058).
+5. **`compute_local_enrich.py`** (local CPU, under a minute after downloads): population coverage from the IEDB Population Coverage package and the central-core scan against the reviewed human proteome.
+6. **`modal_serve.py`**: FastAPI app serving the static site plus `POST /api/score-peptide` (exact lookup for library peptides, anchor + chemistry fallback otherwise), 60 s scale-down, up to 3 containers.
 
 Google Colab is not needed: the GPU training fits a Modal L4 job and the analysis is a 1-second CPU job, both already wired.
 
@@ -315,6 +324,10 @@ done
 #    downloads.iedb.org/tools/population/LATEST and extract it to <temp>/popcov, then:
 python compute_local_enrich.py
 
+# 5b. Fold-grouping sensitivity job (reads the volume IEDB cache, writes analysis_sensitivity.json)
+modal run modal_sensitivity.py
+modal volume get net-immunoatlas-vol analysis_sensitivity.json web/data/analysis_sensitivity.json --force
+
 # 6. Rebuild the offline bundle (web/data/bundle.js)
 python build_local_fallback.py
 
@@ -330,19 +343,19 @@ Local preview without a server: open `web/index.html` (uses `data/bundle.js`). L
 
 ## Verification gate
 
-`verify_build.py` asserts 124 static checks (128 with the live URL):
+`verify_build.py` asserts 133 static checks (137 with the live URL):
 
 1. `surfaceome_safety.json`: 28 genes, PanNET n >= 110, siNET n >= 70, GSE118014 n == 33, >= 15 GTEx tissues, zero NaN/Infinity.
 2. `riptag2_bridge.json`: 28 human-mouse pairs, all 5 stages per gene, SSTR2 ECL1 and ECL2 identity == 100.0%, zero NaN/Infinity.
 3. `sstr2_epirank.json`: >= 100 scored SSTR2 peptides, 12 HLA alleles, 369-residue topology map, 12-allele affinities on every SSTR2 peptide, out-of-fold ROC-AUC >= 0.68, bootstrap CI brackets the AUROC, shuffled-label control within 0.45 to 0.55, zero NaN/Infinity.
 4. `analysis_robustness.json`: 20,000 weight draws, 20-peptide stability list, leave-one-out for 3 ingredients, ECE in range, 4 x 4 component correlation, zero NaN/Infinity.
-5. Enrichment artifacts: 212 NK samples, 16 CAR targets in the matrix, negative median NK balance; library length totals sum to 16,134 across 7 antigens with 12 per-allele rows; 369 RSA values, 200 to 293 overlay points, 7XNA RMSD under 5 A; 28 HPA genes; 20 top peptides with 5-population coverage in 0 to 100; 1,802 peptides scanned with at least 1,500 having no other carrier; the bundle carries all six new keys.
-6. HTML assets: eight steps (0 to 7), the NK chapter, all cards and chart mounts, CSV, quiz, matrix, scorecard and peptide-table controls, the three research lens links and the NK ligand species alert; three local JPEG figures (> 50 KB each), three credits with licence and source, the conceptual-study disclaimer.
-7. Blind screening: zero case-insensitive matches for the first name or the personal domain in any project text file; zero em or en dashes in prose and code; the author line present.
+5. Enrichment artifacts: 212 NK samples, 16 CAR targets in the matrix, negative median NK balance; library length totals sum to 16,134 across 7 antigens with 12 per-allele rows; 369 RSA values, 200 to 293 overlay points, 7XNA RMSD under 5 A; 28 HPA genes; 20 top peptides with 5-population coverage in 0 to 100; 1,802 peptides scanned with at least 1,500 having no other carrier; the bundle carries all six enrichment keys; fold-grouping sensitivity: both schemes carry an AUROC in 0.6 to 0.8, the 7-mer run is within 0.02 of the 5-mer run, the 5-mer baseline reproduces 0.7035 within 0.005, and the bundle carries `analysis_sensitivity`.
+6. HTML assets: eight steps (0 to 7), the NK chapter, all cards and chart mounts, CSV, quiz, matrix, scorecard and peptide-table controls, the three research lens links and the NK ligand species alert; three local JPEG figures (> 50 KB each), three credits with licence and source, the conceptual-study disclaimer, social share meta tags (og + twitter), the fold-grouping sensitivity card and an MIT LICENSE file.
+7. Blind screening: zero case-insensitive matches for the first name or the personal domain in any project text file; zero em or en dashes in prose and code; the author line present; zero concrete modal.run deployment URLs in tracked text.
 8. Syntax: `node --check web/app.js` and `web/scenes3d.js`; fold bundle sanity (369 C-alpha positions + pLDDT); Python compile of the Modal modules.
 9. With `--url`: live page 200, `/api/health`, `POST /api/score-peptide` for `ALVHWPFGK`, and `/data/sstr2_epirank.json`.
 
-A browser pass additionally verifies the rendered DOM (33 Plotly plots, both WebGL scenes, glossary, drawers with radar and badges, cohort switch, 3D toggle and protein colour modes, weight playground, quiz scoring, CSV handlers, sortable scorecard, filterable peptide table, zero unresolved "?" buttons) and the offline `file://` path (33 plots, 2 canvases, 8 sections).
+A browser pass additionally verifies the rendered DOM (34 Plotly plots, both WebGL scenes, glossary, drawers with radar and badges, cohort switch, 3D toggle and protein colour modes, weight playground, quiz scoring, CSV handlers, sortable scorecard, filterable peptide table, zero unresolved "?" buttons) and the offline `file://` path (33 plots, 2 canvases, 8 sections).
 
 ## Repository layout
 
@@ -351,19 +364,21 @@ net-immunoatlas/
 ├── modal_pipeline.py        # Function A (CPU expression + bridge), B (L4 ESM-2 head + CI + control), C (MHCflurry)
 ├── modal_analysis.py        # robustness job: weight Monte-Carlo, leave-one-out, ECE, component correlation
 ├── modal_enrich.py          # NK synapse scores, library tables, RSA + 7XNA superposition
+├── modal_sensitivity.py     # L4: fold-grouping sensitivity (central 5-mer vs 7-mer GroupKFold)
 ├── modal_serve.py           # FastAPI static app + POST /api/score-peptide on modal.run
 ├── compute_local_enrich.py  # local: population coverage (IEDB algorithm) + human proteome uniqueness
 ├── build_local_fallback.py  # writes web/data/bundle.js for offline / GitHub Pages use
 ├── verify_build.py          # automated QA gate (JSON schema, blind-CV grep, JS syntax, optional live URL)
 ├── README.md
+├── LICENSE                  # MIT licence (code and generated artifacts)
 ├── docs/
 │   └── architecture.svg     # data flow diagram embedded above
 └── web/
     ├── index.html           # eight-step path: hero, 00 intro, 01 safety, 02 NK synapse, 03 mouse, 04 vaccine, 05 validation, 06 methods, 07 conclusion
     ├── styles.css           # design system v5 (paper, ink, signal blue; Space Grotesk / DM Sans / IBM Plex Mono)
-    ├── app.js               # 33 Plotly charts (incl. five Sankeys), drawers, radar, quiz, CSV export, glossary, live scorer, scroll-spy
+    ├── app.js               # 34 Plotly charts (incl. five Sankeys), drawers, radar, quiz, CSV export, glossary, live scorer, scroll-spy
     ├── scenes3d.js          # three.js scenes: SSTR2 fold viewer (4 modes) + 3D gene window
-    ├── preview*.png         # 16 screenshots captured from the running site (used in this README)
+    ├── preview*.png         # 17 screenshots captured from the running site (used in this README)
     ├── img/                 # downloaded, credited photographs (no hot-linking)
     ├── vendor/
     │   ├── plotly-2.35.2.min.js
@@ -380,6 +395,7 @@ net-immunoatlas/
         ├── hpa_protein.json           # HPA protein-evidence summaries for the 28 genes
         ├── population_coverage.json   # IEDB algorithm on AFND frequencies (compute_local_enrich.py)
         ├── proteome_uniqueness.json   # central 9-mer scan against 20,429 reviewed human proteins
+        ├── analysis_sensitivity.json  # fold-grouping sensitivity (modal_sensitivity.py)
         ├── image_credits.json         # author, licence and source per photograph
         ├── bundle.js                  # offline bundle of the JSON artifacts
         ├── sstr2_af.pdb               # AlphaFold DB AF-P30874-F1 model v6 (source of the C-alpha coordinates)
@@ -408,6 +424,8 @@ net-immunoatlas/
 - **Bulk tumour RNA.** Expression medians come from bulk GEP-NET and GTEx tissue, so a target could be specific to the endocrine compartment and still look clean or risky at tissue level.
 - **Cohort gaps.** MICA, MICB and HLA-E are not quantified in GSE98894; mouse NKG2D ligands and H2-T23 are absent from the GPL6246 array; MICA and TGFB1 are not annotated at protein level in HPA.
 - **Predictions, not assays.** MHCflurry runs with empty flanks and ESM-2 pTCR is trained on IEDB qualitative assays; the fallback scorer for non-library peptides is a motif and chemistry approximation (labelled as such in the page).
+- **Gut caveat is not in the TWS.** The score uses tier-1 vital organs only; GI tier-2 expression is carried as a separate scorecard column and in the insight cards, so CDH17 and CEACAM5 can top the TWS while still carrying on-target GI risk.
+- **Fold grouping.** The shipped CV groups by the central 5-mer; a 7-mer grouping re-run gives 0.7093 vs 0.7035 (delta +0.0058), which answers the shifted-duplicate critique for that key but does not rule out every possible non-contiguous similarity.
 - **Panel composition.** The 12 HLA alleles are weighted toward common European alleles, which is why Black population coverage is 57.5%; the population coverage calculation assumes independent loci and uses the AFND frequencies bundled with the IEDB package.
 - **Proteome uniqueness is a core scan.** It checks the central 9-mer (or 8-mer) for exact matches, not full-peptide homology or 3D epitope mimicry.
 - **Structure.** AlphaFold is a prediction; the 7XNA superposition (3.42 A C-alpha RMSD over 293 residues) diverges most in the ICL3 loop, which is hidden from the 3D overlay.
@@ -430,4 +448,4 @@ Plain text: Abdelaal AZ. NET-ImmunoAtlas: integrative surfaceome safety, RIP1-Ta
 
 ## Attribution, licence and figure credits
 
-Code and generated artifacts: A. Z. Abdelaal, MBBCh, PGD (github.com/DrGM87). Public data remain subject to the source terms of NCBI GEO, GTEx, UniProtKB, RCSB PDB, AlphaFold DB, Human Protein Atlas, NIH IEDB and AFND. Research prototype only; not for clinical use. Third-party figure credits are listed under "Figure credits" above and in `web/data/image_credits.json`.
+Code and generated artifacts: A. Z. Abdelaal, MBBCh, PGD (github.com/DrGM87). Public data remain subject to the source terms of NCBI GEO, GTEx, UniProtKB, RCSB PDB, AlphaFold DB, Human Protein Atlas, NIH IEDB and AFND. Code licence: MIT (see `LICENSE`); public data remain under their source terms. Research prototype only; not for clinical use. Third-party figure credits are listed under "Figure credits" above and in `web/data/image_credits.json`.
